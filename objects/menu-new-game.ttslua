@@ -1,0 +1,453 @@
+require("util/variables")
+require('util/functions')
+
+GameOptions = {
+  seasonsLength = 4,
+}
+
+function onLoad(save_state)
+  Wait.time(function()
+    if not IsGameOngoing() then
+      self.createButton({
+        click_function = "StartSoloGame",
+        function_owner = self,
+        position = {-1.41, 0.2, 0.35},
+        width = 650,
+        height = 150,
+        font_size = 100,
+        color = {1,1,1,0},
+        tooltip = 'Start the "Solo Mode" game'
+      })
+
+      self.createButton({
+        click_function = "StartStandardGame",
+        function_owner = self,
+        position = {0, 0.2, 0.35},
+        width = 650,
+        height = 150,
+        font_size = 100,
+        color = {1,1,1,0},
+        tooltip = 'Start the "Standard Mode" game'
+      })
+
+      self.createButton({
+        click_function = "StartJourneyGame",
+        function_owner = self,
+        position = {1.41, 0.2, 0.35},
+        width = 650,
+        height = 150,
+        font_size = 100,
+        color = {1,1,1,0},
+        tooltip = 'Start the "Journey Mode" game'
+      })
+
+      self.createInput({
+        input_function = 'UpdateSeasonsLength',
+        function_owner = self,
+        alignment = 3,
+        label = 'Seasons Length',
+        position = {0, 0.2, 0.07},
+        width = 200,
+        height = 110,
+        font_size = 80,
+        value = GameOptions['seasonsLength'],
+        validation = 2,
+      })
+    else
+      Init_StartCheckingWeather()
+    end
+  end, 0.5)
+end
+
+-- --
+-- Updates the Season Length option.
+function UpdateSeasonsLength(_obj, _player, value, editing)
+  if editing == false then
+    if tonumber(value) > 20 then
+      broadcastToAll('Each season can only have a maximum of 20 days!', 'Red')
+      GameOptions['seasonsLength'] = 20
+      return
+    elseif tonumber(value) < 2 then
+      broadcastToAll('Each season can only have a minimum of 2 days!', 'Red')
+      GameOptions['seasonsLength'] = 2
+    end
+
+    GameOptions['seasonsLength'] = tonumber(value)
+  end
+end
+
+-- --
+-- Starts the game (solo).
+function StartSoloGame()
+  StartGame('solo', 2, 'solo', 2)
+end
+
+-- --
+-- Starts the game (standard).
+function StartStandardGame()
+  StartGame('standard', 4, 'standard', 2)
+end
+
+-- --
+-- Starts the game (journey).
+function StartJourneyGame()
+  StartGame('journey', 8, 'full', 7)
+end
+
+-- --
+-- Starts the game.
+function StartGame(gameType, goals, bundles, constructions)
+  local PlayersReady = false
+
+  -- Check if at least one player is ready
+  for _, player in ipairs(getSeatedPlayers()) do
+    if (
+      player == 'Yellow' or
+      player == 'Red' or
+      player == 'Blue' or
+      player == 'Green'
+    ) then PlayersReady = true end
+  end
+
+  if not PlayersReady then
+    broadcastToAll('At least one player must choose a profession!', 'Red')
+    return
+  end
+
+  -- Hide this board
+  self.interactable = false
+  self.setColorTint({r = 0, g = 0, b = 0, a = 0})
+  self.removeButton(0)
+  self.removeButton(1)
+  self.removeButton(2)
+  self.removeInput(0)
+
+  -- Prepare the table
+  Init_UpdateCameras()
+  Init_DisableProfessionSelectionButtons()
+  Init_StartCheckingWeather()
+
+  printToAll('Shuffling decks...', {r = 0, g = 1, b = 0})
+  Init_ShuffleDecks()
+
+  printToAll('Filling the Fish Track...', {r = 0, g = 1, b = 0})
+  Wait.time(function() Init_FillFishTrack() end, 0.3)
+
+  printToAll('Placing forageables for Spring...', {r = 0, g = 1, b = 0})
+  Wait.time(function() Global.call('PlaceForageables', 'Spring') end, 0.6)
+
+  printToAll('Building the Seasons Deck...', {r = 0, g = 1, b = 0})
+  Wait.time(function() Init_PlaceSeasonDeck(gameType) end, 2.6)
+
+  printToAll("Placing Grandpa's Goals...", {r = 0, g = 1, b = 0})
+  Wait.time(function() Init_PlaceGoals(goals) end, 4)
+
+  printToAll('Placing Community Center bundles...', {r = 0, g = 1, b = 0})
+  Wait.time(function() Init_PlaceBundles(bundles) end, 5)
+
+  printToAll('Placing available Constructions...', {r = 0, g = 1, b = 0})
+  Wait.time(function() Init_PlaceConstructions(constructions) end, 6)
+
+  printToAll('Adding Gold and planting your first Parsnip...', {r = 0, g = 1, b = 0})
+  Wait.time(function() Init_GoldAndParsnip() end, 7)
+
+  printToAll('Moving the Starting Player token...', {r = 0, g = 1, b = 0})
+  Wait.time(function() Init_StartingPlayer() end, 8)
+
+  printToAll('Moving you into the Farm...', {r = 0, g = 1, b = 0})
+  Wait.time(function() Init_MoveIntoFarm() end, 9)
+
+  -- * Finish
+  Global.call('StartGame')
+  Wait.time(function() broadcastToAll('Game started!', 'Green') end, 10)
+end
+
+-- -- * 0
+-- Updates all players' cameras.
+function Init_UpdateCameras()
+  for _, player in ipairs(Player.getPlayers()) do
+    player.lookAt({
+      position = {0,0,0},
+      pitch = 50,
+      yaw = 0,
+      distance = 80
+    })
+  end
+end
+
+-- -- * 0
+-- Disables the profession selection buttons.
+function Init_DisableProfessionSelectionButtons()
+  for _, boardData in pairs(PlayerBoards) do
+    local Board = getObjectFromGUID(boardData['BoardID'])
+    Board.removeButton(0)
+  end
+end
+
+-- -- * 0
+-- Starts checking the weather.
+function Init_StartCheckingWeather()
+  local WeatherBox = getObjectFromGUID(WeatherBoxID)
+  local ForageableSwitcher = getObjectFromGUID(ForageableSwitcherID)
+
+  Wait.time(function()
+    if ForageableSwitcher.call('GetCurrentSeason') != 'Winter' then
+      local DayDeck = Global.call('GetDeck', {cat = 'Generic', name = 'Day'})
+
+      if DayDeck != nil then
+        local DayCardTags
+
+        if DayDeck.type == 'Deck' then
+          local DayCards = DayDeck.getObjects()
+          DayCardTags = DayDeck.getObjects()[#DayCards].tags
+        else
+          DayCardTags = DayDeck.getTags()
+        end
+
+        if HasValue(DayCardTags, 'Rainy Day') then
+          WeatherBox.call('ChangeWeather', 'Rainy')
+        else
+          WeatherBox.call('ChangeWeather', 'Clear')
+        end
+      end
+    end
+  end, 2, -1)
+end
+
+-- -- * 1
+-- Shuffles all decks.
+function Init_ShuffleDecks()
+  for Cat, Decks in pairs(DeckAreaIDs) do
+    if Cat != 'StartingTools' then
+      for Name, DeckID in pairs(Decks) do
+        local Deck = Global.call('GetDeck', {
+          cat = Cat,
+          name = Name,
+        })
+
+        if Deck != nil then Deck.shuffle() end
+      end
+    end
+  end
+end
+
+-- -- * 2
+-- Fills the First Track for the first time.
+function Init_FillFishTrack()
+  FishBag = getObjectFromGUID('091c69')
+
+  for x = 1, 5 do
+    Wait.time(function()
+      y = 6 - x
+      FishBag.takeObject({
+        position = FishTrack['positions'][y],
+        rotation = {0,180,0}
+      })
+    end, (x - 1) * 0.15)
+  end
+end
+
+-- -- * 3
+-- Builds and places the season deck.
+function Init_PlaceSeasonDeck(type)
+
+  -- * Standard Mode
+  if type == 'solo' then
+    for x, season in ipairs({'Winter', 'Fall', 'Summer', 'Spring'}) do
+      Wait.time(function()
+        local Deck = Global.call('GetDeck', {cat = 'Seasons', name = season})
+        local EndCard = Global.call('GetDeck', {cat = 'Seasons', name = season..'End'})
+
+        local DeckTemp = Deck.cut(4)
+        DeckTemp[1].setRotation({0,180,180})
+        DeckTemp[2].setRotation({0,180,180})
+        DeckTemp[2].putObject(EndCard)
+        DeckTemp[2].setPositionSmooth(SeasonDeckPosition, false, true)
+      end, ((x - 1) * 0.15))
+    end
+
+  -- * Standard Mode
+  elseif type == 'standard' then
+    for x, season in ipairs({'Winter', 'Fall', 'Summer', 'Spring'}) do
+      Wait.time(function()
+        local Deck = Global.call('GetDeck', {cat = 'Seasons', name = season})
+        local EndCard = Global.call('GetDeck', {cat = 'Seasons', name = season..'End'})
+
+        local DeckTemp = Deck.cut(GameOptions['seasonsLength'])
+        DeckTemp[1].setRotation({0,180,180})
+        DeckTemp[2].setRotation({0,180,180})
+        DeckTemp[2].putObject(EndCard)
+        DeckTemp[2].setPositionSmooth(SeasonDeckPosition, false, true)
+      end, ((x - 1) * 0.15))
+    end
+
+  -- * Journey Mode
+  elseif type == 'journey' then
+
+    -- * Clone the season decks and end cards
+    for x, season in ipairs({'Spring', 'Summer', 'Fall', 'Winter'}) do
+      local SeasonDeck = Global.call('GetDeck', {cat = 'Seasons', name = season})
+      local EndCard = Global.call('GetDeck', {cat = 'Seasons', name = season..'End'})
+
+      SeasonDeck.clone({position = SeasonDeck.getPosition() + vector(0, 1, 0)})
+
+      for y = 1, 9 do
+        EndCard.clone({position = EndCard.getPosition() + vector(0, 1, 0)})
+      end
+    end
+
+    for x = 1, 10 do
+      Wait.time(function()
+        for y, season in ipairs({'Winter', 'Fall', 'Summer', 'Spring'}) do
+          Wait.time(function()
+            local Deck = Global.call('GetDeck', {cat = 'Seasons', name = season})
+            local EndCardDeck = Global.call('GetDeck', {cat = 'Seasons', name = season..'End'})
+            local EndCard
+
+            if EndCardDeck.type == 'Deck' then
+              EndCard = EndCardDeck.takeObject(EndCardDeck.getPosition() + vector(0, 1, 0))
+            elseif EndCardDeck.type == 'Card' then
+              EndCard = EndCardDeck
+            end
+
+            Deck.shuffle()
+
+            local DeckTemp = Deck.cut(4)
+            DeckTemp[1].setRotation({0,180,180})
+            DeckTemp[2].setRotation({0,180,180})
+            DeckTemp[2].putObject(EndCard)
+            DeckTemp[2].setPositionSmooth(SeasonDeckPosition, false, true)
+          end, ((y - 1) * 0.15) + 1)
+        end
+      end, (x - 1) * 0.6)
+    end
+  end
+end
+
+-- -- * 4
+-- Places the specified number of Grandpa's
+-- Goals on the board.
+function Init_PlaceGoals(goalsNumber)
+  for x = 1, goalsNumber do
+    Wait.time(function()
+      local Deck = Global.call('GetDeck', {cat = 'Generic', name = 'Goals'})
+
+      if Deck.type == 'Deck' then
+        Deck.takeObject({
+          position = GoalPositions[x],
+          rotation = {0,180,0}
+        })
+      else
+        Deck.setPositionSmooth(GoalPositions[x])
+        Deck.setRotationSmooth({0,180,0})
+      end
+    end, (x - 1) * 0.15)
+  end
+end
+
+-- -- * 5
+-- Places Community Center Bundles on the board.
+function Init_PlaceBundles(type)
+  local BundlesList = {}
+
+  if type == 'solo' then
+    while(#BundlesList < 3) do
+      local n = math.random(1, 6)
+      if not HasValue(BundlesList, n) then
+        table.insert(BundlesList, #BundlesList+1, n)
+      end
+    end
+  else
+    BundlesList = {1,2,3,4,5,6}
+  end
+
+  for x, bundle in ipairs(BundlesList) do
+    Wait.time(function()
+      local Deck = Global.call('GetDeck', {cat = 'Bundles', name = bundle})
+
+      if type == 'full' then
+        Deck.setPositionSmooth(BundlePositions[bundle])
+      else
+        Deck.takeObject({position = BundlePositions[bundle]})
+      end
+    end, (x - 1) * 0.15)
+  end
+end
+
+-- -- * 6
+-- Places constructions to be built.
+function Init_PlaceConstructions(number)
+  local ConstructionsBag = getObjectFromGUID('4298d3')
+
+  for x = 1, number do
+    Wait.time(function()
+      ConstructionsBag.takeObject({
+        position = ConstructionsShopTrayPositions[x],
+        rotation = {0, 180, 0},
+      })
+    end, (x - 1) * 0.15)
+  end
+end
+
+-- -- * 7
+-- Adds the initial Gold and plants the first Parsnip.
+function Init_GoldAndParsnip()
+
+  -- * Add Gold
+  local GoldBag = getObjectFromGUID(BankBagIDs['Gold'])
+
+  for x = 1, 3 do
+    Wait.time(function()
+      GoldBag.takeObject({position = {-2.51, 2, -30.34}})
+    end, (x - 1) * 0.15)
+  end
+
+  -- * Plant Parsnip
+  getObjectFromGUID('3a7108').takeObject({
+    position = FieldPositions[2],
+    rotation = {0,180,0}
+  })
+end
+
+-- -- * 8
+-- Moves the Starting Player token to the first player.
+function Init_StartingPlayer()
+  local PlayersByOrder = {'Yellow', 'Red', 'Blue', 'Green'}
+
+  for _, player in ipairs(PlayersByOrder) do
+    if Player[player].seated then
+      getObjectFromGUID('d323a7').setPositionSmooth(StartingPlayerPositions[player], false)
+      Global.call('ChangeStartingPlayer', player)
+    end
+  end
+end
+
+-- -- * 9
+-- Moves all players into the farm
+function Init_MoveIntoFarm()
+  for _, player in ipairs(Player.getPlayers()) do
+    if HasValue({'Yellow', 'Red', 'Blue', 'Green'}, player.color) then
+      local Pawn = getObjectFromGUID(PlayerPawns[player.color]['ID'])
+      Pawn.setName(player.steam_name)
+      broadcastToAll(player.steam_name..' has moved into the farm!', player.color)
+      Pawn.setPositionSmooth(PlayerPawns[player.color]['position'], false)
+      Pawn.highlightOn(player.color, 4)
+    end
+  end
+end
+
+--!--------------------------
+--! Global Utilities
+--!--------------------------
+
+-- --
+-- Checks if the specified value exists in a table.
+function HasValue(tab, val)
+  for _, value in ipairs(tab) do
+      if value == val then
+          return true
+      end
+  end
+
+  return false
+end

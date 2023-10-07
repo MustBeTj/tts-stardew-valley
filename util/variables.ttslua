@@ -1,0 +1,582 @@
+--!-----------------------------------------------------------------------------
+--! SCRIPTING AREA IDS
+--! Used to detect game objects in the scripting area.
+--!-----------------------------------------------------------------------------
+
+SV_ID_Areas = {
+    -- Animal supply tray (right side of the board)
+    AnimalSupplyTray = 'd7a71a',
+    -- Mineral supply tray (right side of the board)
+    MineralSupplyTray = 'be2fe5',
+    FarmFields = {
+        '3ab17d',
+        '4246fb',
+        'b3fdb4',
+        '95d86c',
+        '4de168',
+    },
+    Decks = {
+        Generic = {
+            Day = '73cba0',
+            Goals = 'f4e6d0',
+            Items = 'c72a4a',
+            EpicItems = '799c6a',
+            Events = '22d46a',
+            MineEvents = 'e1e15c',
+            Villagers = 'ff79b6',
+        },
+        Bundles = {
+            -- Crafts Room
+            'e350ff',
+            -- Pantry
+            '6db21d',
+            -- Fish Tank
+            '75bd05',
+            -- Bulletin Board
+            '5263cb',
+            -- Vault
+            'aaf645',
+            -- Boiler Room
+            '148860',
+        },
+        Seasons = {
+            Spring = 'db9706',
+            SpringEnd = 'a4af53',
+            Summer = 'a2a780',
+            SummerEnd = '6f85fe',
+            Fall = 'c25270',
+            FallEnd = 'aa3fa7',
+            Winter = 'e4c3d2',
+            WinterEnd = 'b8618d',
+        },
+        StartingTools = {
+            Pickaxe = 'e1db5a',
+            FishingRod = 'fdabe1',
+            Hoe = '0c8234',
+            WateringCan = '64f645',
+        },
+        Professions = {
+            Mining = '58780a',
+            Fishing = 'a656c6',
+            Foraging = 'c71d3e',
+            Farming = '5acec4',
+        },
+    },
+    -- Constructions and Animals shop trays (left side of the board)
+    ShopTrays = '68336c',
+    PurchasedAnimalsTray = '0cd775',
+    PurchasedConstructionsTray = '4ae490',
+}
+
+--!-----------------------------------------------------------------------------
+--! GAME OBJECT IDS
+--! Specific IDs for game objects.
+--!-----------------------------------------------------------------------------
+
+SV_ID_GameObjects = {
+    SupplyBags = {
+        -- Farm crops
+        Crops = {
+            -- 2 days to grow
+            {
+                '3a7108',
+                '713ec5',
+                '26a1ad',
+            },
+            -- 3 days to grow
+            {
+                'eb1a0e',
+                'fe8491',
+                'c2569f',
+            },
+            -- 4 days to grow
+            {
+                'fde972',
+                '485d0e',
+                'bea6f0',
+            },
+            -- 5 days to grow
+            {
+                '4f4b6d',
+                '72e981',
+                '96a888',
+            }
+        }
+    }
+}
+
+--!-----------------------------------------------------------------------------
+--! COORDINATES
+--! Important positions around the board.
+--!-----------------------------------------------------------------------------
+
+SV_Coords = {
+    FarmFields = {
+        { -7.12, 5, 1.2 },
+        { -9.34, 5, 1.2 },
+        { -11.59, 5, 1.2 },
+        { -13.77, 5, 1.2 },
+        { -16.04, 5, 1.2 },
+    },
+    SeasonDeck = { -1.62, 4, -14.10 },
+    ConstructionsShopItems = {
+        { -35.87, 2, -2.87 },
+        { -31.99, 2, -2.87 },
+        { -28.10, 2, -2.88 },
+        { -24.23, 2, -2.87 },
+        { -20.35, 2, -2.88 },
+        { -35.87, 2, -6.74 },
+        { -31.98, 2, -6.75 },
+        { -28.10, 2, -6.74 },
+        { -24.23, 2, -6.75 },
+        { -20.36, 2, -6.75 },
+    },
+    PurchasedConstructions = {
+        { -29.37, 2, -29.88 },
+        { -25.48, 2, -29.87 },
+        { -21.59, 2, -29.87 },
+        { -17.72, 2, -29.87 },
+        { -13.84, 2, -29.87 },
+        { -29.37, 2, -33.75 },
+        { -25.48, 2, -33.76 },
+        { -21.59, 2, -33.76 },
+        { -17.72, 2, -33.75 },
+        { -13.85, 2, -33.75 },
+    },
+    PurchasedAnimals = {
+        Coop = { 13.75, 2, -29.88 },
+        Barn = { 13.75, 2, -33.75 },
+        Chicken1 = { 17.63, 2, -29.88 },
+        Chicken2 = { 21.51, 2, -29.89 },
+        Duck = { 25.39, 2, -29.88 },
+        Rabbit = { 29.27, 2, -29.89 },
+        Cow1 = { 17.64, 2, -33.77 },
+        Cow2 = { 21.52, 2, -33.76 },
+        Goat = { 25.38, 2, -33.76 },
+        Sheep = { 29.26, 2, -33.76 },
+    }
+}
+
+--!-------------------------------------------------------------------------------
+--! GENERAL VARIABLES
+--! Variables used to store information about the game's various mechanics.
+--!-------------------------------------------------------------------------------
+
+SV_Info = {
+    AnimalConstructions = {
+        Chicken = 'Coop',
+        Duck = 'Coop',
+        Rabbit = 'Coop',
+        Cow = 'Barn',
+        Goat = 'Barn',
+        Sheep = 'Barn',
+    }
+}
+
+-- Bank Area
+BankButtonIDs = {
+    Gold = {
+        one = {
+            'cb6757',
+            '3a370b',
+        },
+        five = {
+            '86ea99',
+            '45b54e',
+        },
+        ten = {
+            '8d55bd',
+            '91ac16',
+        },
+    },
+    Heart = {
+        'a04212',
+        '40795d',
+    },
+}
+
+BankBagIDs = {
+    Gold = '2f21a8',
+    Heart = 'ee4b45',
+}
+
+UserBankIDs = {
+    Tray = '28e115',
+    BankArea = '9f1e53',
+    DiscardArea = '3282fa',
+}
+
+-- Player Boards
+PlayerBoards = {
+    Yellow = {
+        BoardID = '7ace80',
+        DiscardPileID = '906ca6',
+        InventoryAreaID = 'ee56af',
+        StartingToolDeckAreaID = '90c60e',
+    },
+    Red = {
+        BoardID = '9bcd10',
+        DiscardPileID = '7bb809',
+        InventoryAreaID = '6e5c8e',
+        StartingToolDeckAreaID = '83941e',
+    },
+    Blue = {
+        BoardID = 'fca070',
+        DiscardPileID = '049f7b',
+        InventoryAreaID = 'ba1fd6',
+        StartingToolDeckAreaID = 'ac454a',
+    },
+    Green = {
+        BoardID = '4ea8ef',
+        DiscardPileID = '5242d5',
+        InventoryAreaID = 'eb24a9',
+        StartingToolDeckAreaID = 'f081b0',
+    }
+}
+
+PlayerBoardSlots = {
+    snapPoints = {
+        { 0.985, 0.2, -0.435 }, -- Starting Player
+        { 0.46, 0.2, -0.35 }, -- Player Tool
+        { -0.07, 0.2, -0.62 }, -- Resource 1
+        { -0.07, 0.2, -0.19 }, -- Resource 1
+        { -0.51, 0.2, -0.62 }, -- Resource 2
+        { -0.51, 0.2, -0.19 }, -- Resource 2
+        { -0.95, 0.2, -0.62 }, -- Resource 3
+        { -0.95, 0.2, -0.19 }, -- Resource 3
+        { 0.88, 0.2, 0.57 }, -- Profession Upgrade
+        { 0.29, 0.2, 0.57 }, -- Profession Upgrade
+        { -0.31, 0.2, 0.57 }, -- Item
+        { -0.9, 0.2, 0.57 }, -- Item
+    },
+    inventory = {
+        { 0.38, 0.5, 3.31 }, -- Resource 1
+        { 2.72, 0.5, 3.31 }, -- Resource 2
+        { 5.07, 0.5, 3.31 }, -- Resource 3
+        { 0.38, 0.5, 1.01 }, -- Resource 4
+        { 2.72, 0.5, 1.01 }, -- Resource 5
+        { 5.07, 0.5, 1.01 }, -- Resource 6
+    }
+}
+
+StartingPlayerPositions = {
+    Yellow = { -51.94, 1.46, -41.99 },
+    Red = { -21.05, 1.46, -42.00 },
+    Blue = { 10.43, 1.46, -42.01 },
+    Green = { 41.03, 1.46, -42.01 },
+}
+
+StartingPlayerAreaIDs = {
+    Yellow = 'a0d09a',
+    Red = 'c8b0c8',
+    Blue = '5277ef',
+    Green = 'f6340f',
+}
+
+PlayerPawns = {
+    Yellow = {
+        ID = '999ee9',
+        position = { -12.87, 2, 6.91 },
+    },
+    Red = {
+        ID = '5396b2',
+        position = { -11.39, 2, 7.40 },
+    },
+    Blue = {
+        ID = 'ce7f3f',
+        position = { -12.07, 2, 5.65 },
+    },
+    Green = {
+        ID = '67b9b8',
+        position = { -10.43, 2, 6.27 },
+    },
+}
+
+-- Starting Tools
+StartingToolDecks = {
+    Pickaxe = 'e62c83',
+    TrainingRod = 'b4666b',
+    Hoe = 'bcef70',
+    WateringCan = '37f585',
+}
+
+StartingToolAreaIDs = {
+    Yellow = '90c60e',
+    Red = '83941e',
+    Blue = 'ac454a',
+    Green = 'f081b0',
+}
+
+StartingToolPositions = {
+    Yellow = { -49.15, 1.5, -42.44 },
+    Red = { -18.25, 1.5, -42.45 },
+    Blue = { 13.23, 1.5, -42.46 },
+    Green = { 43.83, 1.5, -42.46 },
+}
+
+-- Fishing
+FishBagID = '091c69'
+FishDiscardID = 'a0380d'
+FishDiscardQueueID = '65c545'
+BaseFishBagID = 'db637c'
+
+FishTrack = {
+    areas = {
+        '5cfec9',
+        '4653ec',
+        '42d053',
+        '4e0e6c',
+        '81e652',
+    },
+    positions = {
+        { -15.88, 2, -15.93 },
+        { -13.62, 2, -15.93 },
+        { -11.30, 2, -15.93 },
+        { -9.03, 2, -15.93 },
+        { -6.78, 2, -15.93 },
+    }
+}
+
+-- Forageables
+ForageableSwitcherID = '6b12f0'
+ForageableAreaID = '9fa1ca'
+
+BaseForageableBagIDs = {
+    Spring = {
+        forage = 'bdf4d4',
+        trees = 'd03e07',
+    },
+    Summer = {
+        forage = '186db2',
+        trees = '242d0b',
+    },
+    Fall = {
+        forage = 'b489e0',
+        trees = '1bfddc',
+    },
+    Winter = {
+        forage = '277b9e',
+        trees = '29b8e3',
+    },
+}
+
+ActiveForageableBagPositions = {
+    forage = { 0, 50.00, -2 },
+    trees = { 0, 50.00, 2 },
+}
+
+ForageableSlots = {
+    forage = {
+        { 0.88, 2, 6.19 },
+        { 2.69, 2, 2.23 },
+        { 7.94, 2, 0.11 },
+        { 11.91, 2, 1.45 },
+        { -1.55, 2, -1.17 },
+        { -5.85, 2, -2.22 },
+        { -12.50, 2, -4.82 },
+        { 2.63, 2, -6.34 },
+        { 7.63, 2, -6.30 },
+        { 10.63, 2, -8.53 },
+        { -6.91, 2, -9.59 },
+    },
+    trees = {
+        { -10.66, 2, -1.78 },
+        { -1.80, 2, -3.37 },
+        { -7.84, 2, -4.82 },
+        { -9.42, 2, -9.59 },
+    }
+}
+
+-- Grandpa's Goals
+GoalsAreaID = 'f4e6d0'
+
+GoalPositions = {
+    { -16.42, 2.0, 16.00 },
+    { -13.96, 2.0, 16.00 },
+    { -11.46, 2.0, 16.00 },
+    { -8.95, 2.0, 16.00 },
+    { -16.42, 2.0, 12.77 },
+    { -13.96, 2.0, 12.77 },
+    { -11.46, 2.0, 12.77 },
+    { -8.95, 2.0, 12.77 },
+}
+
+BundlePositions = {
+    { 0.57, 2.0, 15.39 },
+    { 3.66, 2.0, 15.39 },
+    { 6.97, 2.0, 15.39 },
+    { 10.20, 2.0, 15.39 },
+    { 13.45, 2.0, 15.39 },
+    { 16.43, 2.0, 15.39 },
+}
+
+-- Misc
+JukeboxID = 'a99efd'
+WeatherBoxID = 'ed5fb5'
+
+CameraPositions = {
+    Board = {
+        position = { 0, 0, -4 },
+        pitch = 55,
+        yaw = 0,
+        distance = 50,
+    },
+    RuleBook = {
+        position = { -68.09, 0.76, -2 },
+        pitch = 80,
+        yaw = 0,
+        distance = 40,
+    },
+    SeasonDeck = {
+        position = { 0.4, 0, -15 },
+        pitch = 70,
+        yaw = 0,
+        distance = 30,
+    },
+    Jukebox = {
+        position = { 26.56, 0.96, -20.40 },
+        pitch = 80,
+        yaw = 0,
+        distance = 10,
+    },
+    Shop = {
+        position = { -28.06, 1.35, -10.20 },
+        pitch = 55,
+        yaw = 0,
+        distance = 30,
+    },
+    Farm = {
+        position = { -15.29, 1.42, 4.36 },
+        pitch = 55,
+        yaw = 0,
+        distance = 40,
+    },
+    FishTrack = {
+        position = { -11.31, 1.42, -16 },
+        pitch = 55,
+        yaw = 0,
+        distance = 20,
+    },
+    ItemDecks = {
+        position = { -24.46, 1.42, -21 },
+        pitch = 55,
+        yaw = 0,
+        distance = 20,
+    },
+    Mines = {
+        position = { 17, 1.42, 7.2 },
+        pitch = 55,
+        yaw = 0,
+        distance = 20,
+    },
+    Museum = {
+        position = { 14.89, 1.42, -12 },
+        pitch = 55,
+        yaw = 0,
+        distance = 20,
+    },
+    Bundles = {
+        position = { 8.28, 1.42, 14.97 },
+        pitch = 70,
+        yaw = 0,
+        distance = 25,
+    },
+    Goals = {
+        position = { -10, 1.42, 13.5 },
+        pitch = 70,
+        yaw = 0,
+        distance = 15,
+    },
+    Dice = {
+        position = { 0.00, 1.03, -46.20 },
+        pitch = 55,
+        yaw = 0,
+        distance = 30,
+    },
+    Bank = {
+        position = { 0, 0, -32 },
+        pitch = 70,
+        yaw = 0,
+        distance = 28,
+    },
+    Reset = {
+        position = { 0, 0, -6 },
+        pitch = 50,
+        yaw = 0,
+        distance = 100,
+    },
+}
+
+HiddenObjects = {
+    'bdf4d4', -- Base Spring Forage Bag
+    'd03e07', -- Base Spring Trees Bag
+    '186db2', -- Base Summer Forage Bag
+    '242d0b', -- Base Summer Trees Bag
+    'b489e0', -- Base Fall Forage Bag
+    '1bfddc', -- Base Fall Trees Bag
+    '277b9e', -- Base Winter Forage Bag
+    '29b8e3', -- Base Winter Trees Bag
+    'db637c', -- Base Fish Bag
+    'ee4b45', -- Hearts Bag
+    '2f21a8', -- Gold Bag
+}
+
+LockedObjects = {
+    '89c61a', -- Game controls
+    'ef0db6', -- Bundles tray
+    '5a3add', -- Main board
+    'f35cb4', -- Goals tray
+    'a3364f', -- Seeds supply tray
+    '34f14d', -- Constructions shop tray
+    '52935a', -- Animals shop tray
+    'b59f92', -- Owned constructions tray
+    'f3a7f8', -- Owned animals tray
+    '2f21a8', -- Gold bag
+    'ee4b45', -- Heart bag
+    'd736ce', -- Bank supply 1
+    '1c1181', -- Bank supply 2
+    '28e115', -- User bank tray
+    'ba66da', -- Item card tray
+    'f318d0', -- Epic item card tray
+    '6a1bd8', -- Event card tray
+    'e63122', -- Mine event card tray
+    'ac0aa5', -- Season cards tray
+    '86f61e', -- Mine supply tray
+    '887e91', -- Animal supply tray
+    '934cfb', -- Spouse pawn tray
+    '94b609', -- Starting tools tray
+    '246d7f', -- Professions tray
+    '8d7d63', -- Villagers tray
+    'e9f129', -- Joja tiles tray
+    '6b12f0', -- Map switchers tray
+    '7ace80', -- Player board 1
+    '9bcd10', -- Player board 2
+    'fca070', -- Player board 3
+    '4ea8ef', -- Player board 4
+    '906ca6', -- Player discard pile 1
+    '7bb809', -- Player discard pile 2
+    '049f7b', -- Player discard pile 3
+    '5242d5', -- Player discard pile 4
+    '4cc0be', -- Player discard bag 1
+    'b24fbf', -- Player discard bag 2
+    'a4b3cc', -- Player discard bag 3
+    '940a35', -- Player discard bag 4
+    '29a461', -- Relationships board 1
+    'c701d7', -- Relationships board 2
+    '65b25d', -- Relationships board 3
+    '23814b', -- Relationships board 4
+    'ed5fb5', -- Weather Box
+
+    'bdf4d4', -- Base Spring Forage Bag
+    'd03e07', -- Base Spring Trees Bag
+    '186db2', -- Base Summer Forage Bag
+    '242d0b', -- Base Summer Trees Bag
+    'b489e0', -- Base Fall Forage Bag
+    '1bfddc', -- Base Fall Trees Bag
+    '277b9e', -- Base Winter Forage Bag
+    '29b8e3', -- Base Winter Trees Bag
+    'db637c', -- Base Fish Bag
+
+    'ee4b45', -- Hearts Bag
+    '2f21a8', -- Gold Bag
+}

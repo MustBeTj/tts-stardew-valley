@@ -1,0 +1,19 @@
+require("util/variables")
+
+-- --
+-- Selects the current profession.
+function SelectProfession(_, player)
+  if player == 'Green' then
+    broadcastToColor('You already choose this profession', player, 'Red')
+    return
+  end
+
+  if Player['Green'].seated then
+    broadcastToColor('Someone already chose this profession', player, 'Red')
+  else
+    Player[player].changeColor('Green')
+    broadcastToColor('You chose the Farming profession', 'Green', 'Green')
+
+    Global.call('onPlayerSelectedProfession', 'Green')
+  end
+end

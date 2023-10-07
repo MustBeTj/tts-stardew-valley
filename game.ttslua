@@ -1,0 +1,908 @@
+require('util/variables')
+require('util/functions')
+
+StartingPlayer = 'Yellow'
+
+-- TODO: Make table extensions non-interactable.
+
+--function onLoad(save_state)
+--  Wait.time(function()
+--    Setup_SetBoardSnapPoints()
+--    Setup_CreateSupplyBagButtons()
+--    Setup_CreateCropSupplyBagButtons()
+--    Setup_CreateStartingToolButtons()
+--    Setup_CreateConstructionsAndAnimalsButtons()
+--    Setup_CreateBankButtons()
+--    Setup_BeginRefillingFishBag()
+--    Setup_HideObjects()
+--    Setup_LockObjects()
+--
+--    if not IsGameOngoing() then
+--      Setup_CreateBoardSelectionButtons()
+--    end
+--  end, 0.5)
+--end
+--
+----!--------------------------
+----! Setup
+----!--------------------------
+--
+---- --
+---- Creates buttons on all supply bags.
+--function Setup_CreateSupplyBagButtons()
+--  local Bags = {}
+--
+--  local AnimalBags = getObjectFromGUID(AnimalSupplyAreaID).getObjects()
+--  local MineBags = getObjectFromGUID(MineSupplyAreaID).getObjects()
+--
+--  for _, bag in ipairs(MineBags) do table.insert(Bags, bag) end
+--  for _, bag in ipairs(AnimalBags) do table.insert(Bags, bag) end
+--
+--  for _, bag in ipairs(Bags) do
+--    bag.createButton({
+--      click_function = 'PutResourceFromBag',
+--      function_owner = self,
+--      position = {-0.7, 0.2, 0.7},
+--      scale = {2, 2, 2},
+--      color = {0, 0.5, 1, 0.8},
+--      tooltip = 'Single click to put this resource in your inventory'
+--    })
+--  end
+--end
+--
+---- --
+---- Creates buttons on all crop supply bags.
+--function Setup_CreateCropSupplyBagButtons()
+--  local Bags = {}
+--
+--  for _x, cropBags in pairs(CropSupplyBags) do
+--    for _y, bag in pairs(cropBags) do table.insert(Bags, bag) end
+--  end
+--
+--  for _, bag in ipairs(Bags) do
+--    getObjectFromGUID(bag).createButton({
+--      click_function = 'PlantCrop',
+--      function_owner = self,
+--      position = {-0.611, 0.2, 0.611},
+--      scale = {2, 2, 2},
+--      color = {0, 0.5, 1, 0.68},
+--      tooltip = 'Single click to plant this crop in the field'
+--    })
+--  end
+--end
+--
+---- --
+---- Creates buttons on all Construction and Animal tiles.
+--function Setup_CreateConstructionsAndAnimalsButtons()
+--  local ShopArea = getObjectFromGUID(ConstructionsAndAnimalsShopAreaID)
+--
+--  for _, tile in pairs(ShopArea.getObjects()) do
+--    if tile.hasTag('Construction') then
+--      tile.createButton({
+--        click_function = 'BuyConstruction',
+--        function_owner = self,
+--        position = {-0.44, 0.2, 0.74},
+--        scale = {2, 2, 2},
+--        color = {0, 0.5, 1, 0.68},
+--        tooltip = 'Single click to buy this construction'
+--      })
+--    elseif tile.hasTag('Animal') then
+--      tile.createButton({
+--        click_function = 'BuyAnimal',
+--        function_owner = self,
+--        position = {-0.63, 0.2, 0.67},
+--        scale = {2, 2, 2},
+--        color = {0, 0.5, 1, 0.68},
+--        tooltip = 'Single click to buy this animal'
+--      })
+--    end
+--  end
+--end
+--
+---- --
+---- Adds snap points to all player boards.
+--function Setup_SetBoardSnapPoints()
+--  for _, boardData in pairs(PlayerBoards) do
+--    local board = getObjectFromGUID(boardData['BoardID'])
+--
+--    board.setSnapPoints({
+--      {
+--        position = PlayerBoardSlots["snapPoints"][1],
+--        rotation = {0,0,0},
+--        rotation_snap = true,
+--        tags = {'Starting Player'},
+--      },
+--      {
+--        position = PlayerBoardSlots["snapPoints"][2],
+--        rotation = {0,0,0},
+--        rotation_snap = true,
+--        tags = {'Player Tool'},
+--      },
+--      {
+--        position = PlayerBoardSlots["snapPoints"][3],
+--        rotation = {0,0,0},
+--        rotation_snap = true,
+--        tags = {'Resource'},
+--      },
+--      {
+--        position = PlayerBoardSlots["snapPoints"][4],
+--        rotation = {0,0,0},
+--        rotation_snap = true,
+--        tags = {'Resource'},
+--      },
+--      {
+--        position = PlayerBoardSlots["snapPoints"][5],
+--        rotation = {0,0,0},
+--        rotation_snap = true,
+--        tags = {'Resource'},
+--      },
+--      {
+--        position = PlayerBoardSlots["snapPoints"][6],
+--        rotation = {0,0,0},
+--        rotation_snap = true,
+--        tags = {'Resource'},
+--      },
+--      {
+--        position = PlayerBoardSlots["snapPoints"][7],
+--        rotation = {0,0,0},
+--        rotation_snap = true,
+--        tags = {'Resource'},
+--      },
+--      {
+--        position = PlayerBoardSlots["snapPoints"][8],
+--        rotation = {0,0,0},
+--        rotation_snap = true,
+--        tags = {'Resource'},
+--      },
+--      {
+--        position = PlayerBoardSlots["snapPoints"][9],
+--        rotation = {0,0,0},
+--        rotation_snap = true,
+--        tags = {'Profession Upgrade'},
+--      },
+--      {
+--        position = PlayerBoardSlots["snapPoints"][10],
+--        rotation = {0,0,0},
+--        rotation_snap = true,
+--        tags = {'Profession Upgrade'},
+--      },
+--      {
+--        position = PlayerBoardSlots["snapPoints"][11],
+--        rotation = {0,0,0},
+--        rotation_snap = true,
+--        tags = {'Item'},
+--      },
+--      {
+--        position = PlayerBoardSlots["snapPoints"][12],
+--        rotation = {0,0,0},
+--        rotation_snap = true,
+--        tags = {'Item'},
+--      },
+--    })
+--  end
+--end
+--
+---- --
+---- Adds buttons on each player board
+---- for selecting the profession.
+--function Setup_CreateBoardSelectionButtons()
+--  for _, boardData in pairs(PlayerBoards) do
+--    local board = getObjectFromGUID(boardData['BoardID'])
+--
+--    board.createButton({
+--      click_function = 'SelectProfession',
+--      function_owner = board,
+--      position = {-0.983, 0.2, -0.44},
+--      scale = {1.9, 1.9, 1.9},
+--      color = {0, 0.5, 1, 0.75},
+--      hover_color = {0.2, 1, 0, 0.45},
+--      tooltip = 'Click to select this profession'
+--    });
+--  end
+--end
+--
+---- --
+---- Creates buttons for selecting a starting tool.
+--function Setup_CreateStartingToolButtons()
+--  for _, deckID in pairs(StartingToolDecks) do
+--    local deck = getObjectFromGUID(deckID)
+--
+--    deck.createButton({
+--      click_function = 'SelectStartingTool',
+--      function_owner = self,
+--      label = 'Select this tool',
+--      position = {0, 0, -2.1},
+--      width = 900,
+--      height = 200,
+--      font_size = 100,
+--    })
+--  end
+--end
+--
+---- --
+---- Moves the specified Starting Tool deck
+---- into the player board.
+--function SelectStartingTool(deck, player)
+--  if PlayerExists(player) then
+--    if IsStartingToolSelected(player) then
+--      broadcastToColor('You have already selected your starting tool!', player, 'Red')
+--    else
+--      deck.setPositionSmooth(StartingToolPositions[player])
+--      deck.removeButton(0)
+--
+--      Player[player].lookAt({
+--        position = getObjectFromGUID(PlayerBoards[player]['BoardID']).getPosition(),
+--        pitch = 180,
+--        yaw = 0,
+--        distance = 25,
+--      })
+--
+--      Wait.time(function()
+--      Player[player].lookAt({
+--        position = {0,0,-20},
+--        pitch = 50,
+--        yaw = 0,
+--        distance = 100,
+--      })
+--      end, 1.5)
+--    end
+--  else
+--    broadcastToColor('Select a profession before selecting a tool!', player, 'Red')
+--  end
+--end
+--
+---- --
+---- Creates buttons for spawning gold and hearts on the table.
+--function Setup_CreateBankButtons()
+--  for goldValue, goldPieces in pairs(BankButtonIDs['Gold']) do
+--    for _, goldPieceID in pairs(goldPieces) do
+--      local goldPiece = getObjectFromGUID(goldPieceID)
+--      goldPiece.interactable = false
+--
+--      goldPiece.createButton({
+--        click_function = 'SpawnGold',
+--        function_owner = self,
+--        position = {0,0.05,0},
+--        width = 1500,
+--        height = 1500,
+--        color = {0,0,0,0},
+--        tooltip = 'Spawn '..goldValue..' gold',
+--      })
+--    end
+--  end
+--
+--  for _, heartPieceID in pairs(BankButtonIDs['Heart']) do
+--    local heartPiece = getObjectFromGUID(heartPieceID)
+--    heartPiece.interactable = false
+--
+--    heartPiece.createButton({
+--      click_function = 'SpawnHeart',
+--      function_owner = self,
+--      position = {0,0.05,0},
+--      width = 1500,
+--      height = 1500,
+--      color = {0,0,0,0},
+--      tooltip = 'Spawn one heart',
+--    })
+--  end
+--end
+--
+---- --
+---- Spawns the specified amount of gold on the table.
+--function SpawnGold(GoldPiece)
+--  if Locked_SpawnGold == false then
+--    Locked_SpawnGold = true
+--
+--    local GoldValue = GoldPiece.getName()
+--    local GoldBag = getObjectFromGUID(BankBagIDs['Gold'])
+--
+--    for x = 1, tonumber(GoldValue) do
+--      local xPos
+--
+--      if x == 1 or x == 6 then
+--        xPos = 0
+--      elseif x == 2 or x == 7 then
+--        xPos = -1.25
+--      elseif x == 3 or x == 8 then
+--        xPos = 1.25
+--      elseif x == 4 or x == 9 then
+--        xPos = -2.5
+--      elseif x == 5 or x == 10 then
+--        xPos = 2.5
+--      end
+--
+--      Wait.time(function()
+--        GoldBag.takeObject({
+--          position = {-2.51 + xPos, ((x - 1) * 0.5) + 8, -30.34},
+--        })
+--      end, (x - 1) * 0.05)
+--    end
+--
+--    Wait.time(function()
+--      Locked_SpawnGold = false
+--    end, 0.5)
+--  end
+--end
+--
+--Locked_SpawnGold = false
+--
+---- --
+---- Spawns a heart on the table.
+--function SpawnHeart()
+--  if Locked_SpawnHeart == false then
+--    Locked_SpawnHeart = true
+--
+--    local HeartBag = getObjectFromGUID(BankBagIDs['Heart'])
+--
+--    HeartBag.takeObject({
+--      position = {-2.51, 8, -33.34},
+--    })
+--
+--    Wait.time(function()
+--      Locked_SpawnHeart = false
+--    end, 0.5)
+--  end
+--end
+--
+--Locked_SpawnHeart = false
+--
+---- --
+---- Hides a long list of objects.
+--function Setup_HideObjects()
+--  for _, objID in pairs(HiddenObjects) do
+--    local color = {r=0,g=0,b=0,a=0}
+--    -- local color = {r=1,g=0.5,b=0.5,a=1} -- Debug
+--    getObjectFromGUID(objID).setColorTint(color)
+--  end
+--end
+--
+---- --
+---- Locks a long list of objects.
+--function Setup_LockObjects()
+--  for _, objID in pairs(LockedObjects) do
+--    getObjectFromGUID(objID).interactable = false
+--  end
+--end
+--
+---- --
+---- Saves the current game state as "ongoing"
+--function StartGame()
+--  getObjectFromGUID('5a3add').addTag('Ongoing')
+--end
+--
+----!--------------------------
+----! Custom Events
+----!--------------------------
+--
+---- --
+---- Fires when a player selects a profession.
+--function onPlayerSelectedProfession(player)
+--  if not IsStartingToolSelected(player) then
+--    Wait.time(function()
+--      Player[player].lookAt({
+--        position = getObjectFromGUID('94b609').getPosition(),
+--        pitch = 180,
+--        yaw = 0,
+--        distance = 15,
+--      })
+--
+--      broadcastToColor('Now select your starting tool', player, 'White')
+--    end, 1)
+--  end
+--end
+--
+----!--------------------------
+----! Global Utilities
+----!--------------------------
+--
+---- --
+---- Retrieves the specified Deck (or Card)
+--function GetDeck(params)
+--  local DeckArea = getObjectFromGUID(DeckAreaIDs[params.cat][params.name])
+--
+--  for _, obj in pairs(DeckArea.getObjects()) do
+--    if obj.type == 'Deck' or obj.type == 'Card' then
+--      return obj
+--    end
+--  end
+--end
+--
+---- --
+---- Sets the camera to the specified position.
+--function SetCamera(player, location)
+--  if location == 'PlayerBoard' then
+--    if PlayerExists(player.color) then
+--      local Board = getObjectFromGUID(PlayerBoards[player.color]['BoardID'])
+--      player.lookAt({
+--        position = AddVec(Board.getPosition(), {0, 0, -6}),
+--        pitch = 70,
+--        yaw = 0,
+--        distance = 35,
+--      })
+--    else
+--      broadcastToColor('You must choose a profession first!', player.color, 'Red')
+--    end
+--  else
+--    player.lookAt(CameraPositions[location])
+--  end
+--end
+--
+--ShowCameraPositions = true
+--
+--function ToggleCameraPositions()
+--  if ShowCameraPositions then
+--    ShowCameraPositions = false
+--    UI.hide('CameraPositionsOptions')
+--    UI.setAttribute('CameraPositions', 'width', 300)
+--    UI.setAttribute('CameraPositions', 'height', 40)
+--    UI.setAttribute('CameraPositionsToggle', 'text', '▲')
+--    UI.setAttribute('CameraPositionsToggle', 'tooltip', 'Show camera position options')
+--  else
+--    ShowCameraPositions = true
+--    UI.show('CameraPositionsOptions')
+--    UI.setAttribute('CameraPositions', 'width', 1200)
+--    UI.setAttribute('CameraPositions', 'height', 150)
+--    UI.setAttribute('CameraPositionsToggle', 'text', '▼')
+--    UI.setAttribute('CameraPositionsToggle', 'tooltip', 'Hide camera position options')
+--  end
+--
+--  UI.setAttribute('CameraPositionsToggle', 'textColor', 'rgb(1,1,1)')
+--end
+--
+---- --
+---- Changes the Starting Player.
+--function ChangeStartingPlayer(player)
+--  if (PlayerExists(player) and Player[player].seated) then
+--    StartingPlayer = player
+--  end
+--end
+--
+---- --
+---- Retrieves the current Starting Player.
+--function GetStartingPlayer()
+--  return StartingPlayer
+--end
+--
+---- --
+---- Checks if the specified player has already
+---- selected a starting tool.
+--function IsStartingToolSelected(player)
+--  local StartingToolDeckArea = getObjectFromGUID(PlayerBoards[player]['StartingToolDeckAreaID'])
+--  local StartingToolAlreadySelected = false
+--
+--  if #StartingToolDeckArea.getObjects() > 0 then
+--    for _, obj in pairs(StartingToolDeckArea.getObjects()) do
+--      if obj.hasTag('Player Tool') then
+--        StartingToolAlreadySelected = true
+--      end
+--    end
+--  end
+--
+--  return StartingToolAlreadySelected
+--end
+--
+---- --
+---- Checks for objects entering scripting zones.
+--function onObjectEnterScriptingZone(zone, obj)
+--  local ZoneID = zone.getGUID()
+--
+--  -- * - Player Tool
+--  if obj.hasTag('Player Tool') then
+--    -- Selection zone.
+--    if InTable({'fdabe1', '0c8234', '64f645', 'e1db5a'}, ZoneID) then
+--      if not obj.getButtons() then
+--        obj.createButton({
+--          click_function = 'SelectStartingTool',
+--          function_owner = self,
+--          label = 'Select this tool',
+--          position = {0, 0, -2.1},
+--          width = 900,
+--          height = 200,
+--          font_size = 100,
+--        })
+--      end
+--
+--    -- Player board.
+--    elseif InTable({'90c60e', '83941e', 'ac454a', 'f081b0'}, ZoneID) then
+--      if obj.getButtons() then
+--        obj.removeButton(0)
+--      end
+--    end
+--
+--  -- * - Starting Player
+--  elseif obj.hasTag('Starting Player') then
+--    for player, playerZone in pairs(StartingPlayerAreaIDs) do
+--      if playerZone == ZoneID then
+--        ChangeStartingPlayer(player)
+--      end
+--    end
+--
+--  -- * - Animals and Constructions
+--  elseif obj.hasTag('Animal') or obj.hasTag('Construction') then
+--    -- Owned trays.
+--    if ZoneID == '0cd775' or ZoneID == '4ae490' then
+--      if obj.getButtons() then
+--        obj.removeButton(0)
+--      end
+--
+--      -- Shop trays.
+--    elseif ZoneID == '68336c' then
+--      if not obj.getButtons() then
+--        if obj.hasTag('Animal') then
+--          obj.createButton({
+--            click_function = 'BuyAnimal',
+--            function_owner = self,
+--            position = {-0.63, 0.2, 0.67},
+--            scale = {2, 2, 2},
+--            color = {0, 0.5, 1, 0.68},
+--            tooltip = 'Single click to buy this animal'
+--          })
+--        else
+--          obj.createButton({
+--            click_function = 'BuyConstruction',
+--            function_owner = self,
+--            position = {-0.44, 0.2, 0.74},
+--            scale = {2, 2, 2},
+--            color = {0, 0.5, 1, 0.68},
+--            tooltip = 'Single click to buy this construction'
+--          })
+--        end
+--      end
+--    end
+--  end
+--end
+--
+---- --
+---- Moves the specified construction to the Buildings tray.
+--function BuyConstruction(tile)
+--  if Locked_BuyConstruction == false then
+--    Locked_BuyConstruction = true
+--
+--    local ConstructionName = tile.getName()
+--    local ConstructionsTray = getObjectFromGUID(ConstructionsTrayAreaID)
+--    local OwnedPosition
+--
+--    if ConstructionName == 'Coop' or ConstructionName == 'Barn' then
+--      OwnedPosition = AnimalsTrayPositions[ConstructionName]
+--    else
+--      local ConstructionsCount = 0
+--
+--      for x, const in pairs(ConstructionsTray.getObjects()) do
+--        if const.hasTag('Construction') then
+--          ConstructionsCount = ConstructionsCount + 1
+--        end
+--      end
+--
+--      OwnedPosition = ConstructionsTrayPositions[ConstructionsCount+1]
+--    end
+--
+--    tile.setPositionSmooth(OwnedPosition, false)
+--
+--    broadcastToAll(ConstructionName..' was built!')
+--
+--    Wait.time(function()
+--      Locked_BuyConstruction = false
+--    end, 0.5)
+--  end
+--end
+--
+--Locked_BuyConstruction = false
+--
+---- --
+---- Moves the specified animal to the Animals tray.
+--function BuyAnimal(tile)
+--  if Locked_BuyAnimal == false then
+--    Locked_BuyAnimal = true
+--
+--    local AnimalName = tile.getName()
+--    local RequiredConstruction = AnimalConstructions[AnimalName]
+--
+--    if AnimalConstructionIsBuilt(RequiredConstruction) then
+--      local AnimalsTray = getObjectFromGUID(AnimalsTrayAreaID)
+--      local OwnedPosition
+--
+--      if AnimalName == 'Chicken' or AnimalName == 'Cow' then
+--        local AnimalCount = 0
+--
+--        for x, OwnedAnimal in pairs(AnimalsTray.getObjects()) do
+--          if OwnedAnimal.getName() == AnimalName then
+--            AnimalCount = AnimalCount + 1
+--          end
+--        end
+--
+--        OwnedPosition = AnimalsTrayPositions[AnimalName..(AnimalCount+1)]
+--      else
+--        OwnedPosition = AnimalsTrayPositions[AnimalName]
+--      end
+--
+--      tile.setPositionSmooth(OwnedPosition, false)
+--
+--      broadcastToAll(AnimalName..' was purchased!')
+--    else
+--      broadcastToAll('You have to build a '..RequiredConstruction..' in order to purchase a '..AnimalName..'!', 'Red')
+--    end
+--
+--    Wait.time(function()
+--      Locked_BuyAnimal = false
+--    end, 0.5)
+--  end
+--end
+--
+--Locked_BuyAnimal = false
+--
+---- --
+---- Checks if the specified animal construction is built.
+--function AnimalConstructionIsBuilt(ConstructionName)
+--  local AnimalsTray = getObjectFromGUID(AnimalsTrayAreaID)
+--  local IsBuilt = false
+--
+--  for _, tile in pairs(AnimalsTray.getObjects()) do
+--    if tile.getName() == ConstructionName then
+--      IsBuilt = true
+--    end
+--  end
+--
+--  return IsBuilt
+--end
+--
+---- --
+---- Scans the player inventory, returning the list of resources in it.
+--function ScanPlayerInventory(player)
+--  local InventoryArea = getObjectFromGUID(PlayerBoards[player]['InventoryAreaID'])
+--  return InventoryArea.getObjects()
+--end
+--
+---- --
+---- Puts the specified resource into the player inventory.
+--function PutResource(params)
+--  if PlayerExists(params.player) then
+--    Wait.time(function()
+--      local Inventory = getObjectFromGUID(PlayerBoards[params.player]['BoardID'])
+--      local DiscardPile = getObjectFromGUID(PlayerBoards[params.player]['DiscardPileID'])
+--      local InventoryItems = ScanPlayerInventory(params.player)
+--
+--      local TakenObj
+--
+--      -- Decide where to put the item
+--      if #InventoryItems + 1 > 6 then
+--        -- Goes to discart pile
+--        if params.bag then
+--          TakenObj = params.bag.takeObject({
+--            position = AddVec(DiscardPile.getPosition(), {0,10,0}),
+--            rotation = {0,180,0}
+--          })
+--        elseif params.resource then
+--          TakenObj = params.resource
+--          params.resource.setPositionSmooth(AddVec(DiscardPile.getPosition(), {0,10,0}), false)
+--        end
+--      else
+--        -- Goes to the player inventory
+--        -- Reorganize the player inventory.
+--        for x, item in ipairs(InventoryItems) do
+--          item.setPositionSmooth(AddVec(Inventory.getPosition(), PlayerBoardSlots['inventory'][x]), false)
+--        end
+--
+--        if params.bag then
+--          TakenObj = params.bag.takeObject({
+--            position = AddVec(Inventory.getPosition(), PlayerBoardSlots['inventory'][#InventoryItems + 1]),
+--            rotation = {0,180,0}
+--          })
+--        elseif params.resource then
+--          TakenObj = params.resource
+--          params.resource.setPositionSmooth(AddVec(Inventory.getPosition(), PlayerBoardSlots['inventory'][#InventoryItems + 1]), false)
+--        end
+--      end
+--
+--      TakenObj.interactable = false
+--      TakenObj.highlightOn(params.player, 2)
+--
+--      Wait.time(function() TakenObj.interactable = true end, 0.5)
+--    end, 0.2)
+--  else
+--    broadcastToColor("You don't have an inventory! Select a profession before playing.", params.player, 'Red')
+--  end
+--end
+--
+---- --
+---- Moves a resource from the specified bag into the player inventory.
+--function PutResourceFromBag(bag, player)
+--  if Lock_PutResourceFromBag == false then
+--    Lock_PutResourceFromBag = true
+--
+--    PutResource({
+--      bag = bag,
+--      player = player
+--    })
+--
+--    Wait.time(function() Lock_PutResourceFromBag = false end, 1)
+--  end
+--end
+--
+--Lock_PutResourceFromBag = false
+--
+---- --
+---- Plants the specified crop in the field
+--function PlantCrop(bag)
+--  if Locked_PlantCrop == false then
+--    Locked_PlantCrop = true
+--
+--    local WaterValue = 2
+--
+--    for x, cropBags in ipairs(CropSupplyBags) do
+--      if InTable(cropBags, bag.getGUID()) then
+--        WaterValue = x + 1
+--        break
+--      end
+--    end
+--
+--    bag.takeObject({
+--      position = FieldPositions[WaterValue],
+--      rotation = {0,180,0}
+--    })
+--
+--    broadcastToAll(string.gsub(bag.getName(), 'Supply: ', '') .. ' seed planted!')
+--
+--    Wait.time(function()
+--      Locked_PlantCrop = false
+--    end, 0.5)
+--  end
+--end
+--
+--Locked_PlantCrop = false
+--
+---- --
+---- Places forageables for the specified season.
+--function PlaceForageables(season)
+--  if Locked_PlaceForageables == false then
+--    Locked_PlaceForageables = true
+--
+--    -- * Remove existing tiles (destroys tiles)
+--    ExistingForageables = getObjectFromGUID(ForageableAreaID).getObjects()
+--
+--    if #ExistingForageables > 0 then
+--      for _x, tile in ipairs(ExistingForageables) do
+--        for _y, ph_season in pairs({'Spring', 'Summer', 'Fall', 'Winter'}) do
+--          if tile.hasTag(ph_season) then
+--            destroyObject(tile)
+--          end
+--        end
+--      end
+--    end
+--
+--    -- * Place new tiles
+--    BaseBagIDs = BaseForageableBagIDs[season]
+--
+--    local ForageBag = getObjectFromGUID(BaseBagIDs['forage']).clone({
+--      position = ActiveForageableBagPositions['forage'],
+--    })
+--
+--    local TreesBag = getObjectFromGUID(BaseBagIDs['trees']).clone({
+--      position = ActiveForageableBagPositions['trees'],
+--    })
+--
+--    Wait.time(function()
+--      for x = 1, #ForageBag.getObjects() do
+--        Wait.time(function()
+--          ForageBag.takeObject({
+--            position = ForageableSlots['forage'][x],
+--            rotation = {0,180,180},
+--          })
+--        end, ((x - 1) * 0.1) + 0.5)
+--      end
+--
+--      for x = 1, #TreesBag.getObjects() do
+--        Wait.time(function()
+--          TreesBag.takeObject({
+--            position = ForageableSlots['trees'][x],
+--            rotation = {0,180,180}
+--          })
+--        end, ((x - 1) * 0.1) + 1.5)
+--      end
+--
+--      Wait.time(function()
+--        -- Delete base bags
+--        destroyObject(ForageBag)
+--        destroyObject(TreesBag)
+--
+--        Locked_PlaceForageables = false
+--      end, 4)
+--    end, 1)
+--
+--    -- Change the lighting
+--    Global.call('ChangeLighting', season)
+--
+--    -- Play music
+--    local Jukebox = getObjectFromGUID(JukeboxID)
+--    Jukebox.call('playCautiously', season)
+--
+--    -- Set Weather
+--    local WeatherBox = getObjectFromGUID(WeatherBoxID)
+--
+--    if season == 'Winter' then
+--      WeatherBox.call('ChangeWeather', 'Snowy')
+--    else
+--      WeatherBox.call('ChangeWeather', 'Clear')
+--    end
+--  end
+--end
+--
+--Locked_PlaceForageables = false
+--
+---- --
+---- Changes the table lighting to match the season.
+--function ChangeLighting(season)
+--  if season == 'Spring' then
+--    Lighting.setAmbientSkyColor(ToColor(160, 117, 72))
+--    Lighting.setAmbientEquatorColor(ToColor(52, 55, 154))
+--  elseif season == 'Summer' then
+--    Lighting.setAmbientSkyColor(ToColor(158,121,110))
+--    Lighting.setAmbientEquatorColor(ToColor(104,44,72))
+--  elseif season == 'Fall' then
+--    Lighting.setAmbientSkyColor(ToColor(140, 99, 83))
+--    Lighting.setAmbientEquatorColor(ToColor(118, 51, 44))
+--  elseif season == 'Winter' then
+--    Lighting.setAmbientSkyColor(ToColor(1, 54, 150))
+--    Lighting.setAmbientEquatorColor(ToColor(5, 33, 137))
+--  end
+--
+--  Lighting.light_intensity = 0.54
+--  Lighting.ambient_type = 2
+--  Lighting.apply()
+--end
+--
+---- --
+---- Refills the main Fish bag when a fish is removed from it.
+--function Setup_BeginRefillingFishBag()
+--  local FishBag = getObjectFromGUID(FishBagID)
+--  local BaseBag = getObjectFromGUID(BaseFishBagID)
+--
+--  Wait.time(function()
+--    local FishCount = #FishBag.getObjects()
+--
+--    if FishCount <= 5 then
+--      local c = 60 - FishCount
+--      for x=1, 60 - FishCount do
+--        Wait.time(function()
+--          local BaseFish = BaseBag.takeObject({
+--            position = AddVec(BaseBag.getPosition(), {2, 0, 0})
+--          })
+--
+--          Wait.time(function()
+--            local NewFish = BaseFish.clone({
+--              position = AddVec(BaseBag.getPosition(), {0, 3, 0})
+--            })
+--
+--            FishBag.putObject(NewFish)
+--            BaseBag.putObject(BaseFish)
+--          end, 1)
+--        end, (x - 1) * 0.2 + 1)
+--      end
+--    end
+--  end, 30, -1)
+--end
+--
+---- --
+---- Checks if the specified player exists.
+--function PlayerExists(player)
+--  return InTable({'Yellow', 'Red', 'Blue', 'Green'}, player)
+--end
+--
+---- --
+---- Checks if the specified value exists in a table.
+--function InTable(table, item)
+--  for key, value in pairs(table) do
+--    if value == item then return key end
+--  end
+--
+--  return false
+--end
+--
+---- --
+---- Sums two vectors.
+--function AddVec(v1, v2)
+--  return {v1[1] + v2[1], v1[2] + v2[2], v1[3] + v2[3]}
+--end
+--
+--function ToColor(r, g, b)
+--  return {r = r/255, g = g/255, b = b/255}
+--end

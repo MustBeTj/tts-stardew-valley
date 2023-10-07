@@ -1,0 +1,15 @@
+function onLoad(save_state)
+  self.createButton({
+    click_function = "CheckPosition",
+    function_owner = self,
+    position = {0,0.2,0},
+    scale = {1.5,1.5,1.5},
+    color = {0,0,0,0.1},
+    tooltip = "Click to build this construction"
+  })
+end
+
+function CheckPosition()
+  poss = self.getPosition()
+  print(poss[1]..","..poss[2]..","..poss[3])
+end

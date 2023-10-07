@@ -1,0 +1,20 @@
+<Panel alignment="UpperLeft" width="120" height="50" rotation="0 0 180" position="159 65 -22">
+  <VerticalLayout width="120" spacing="-10">
+    <Text>Gold</Text>
+    <Text id="GoldValue" />
+  </VerticalLayout>
+</Panel>
+
+<Panel alignment="UpperRight" width="120" height="50" rotation="0 0 180" position="-40 65 -22">
+  <VerticalLayout width="120" spacing="-10">
+    <Text>Hearts</Text>
+    <Text id="HeartValue" />
+  </VerticalLayout>
+</Panel>
+
+<Panel alignment="UpperRight" width="120" height="50" rotation="0 0 180" position="-130 65 -22">
+  <VerticalLayout width="120" spacing="-10">
+    <Text id="MinusHeartValue" />
+    <Text id="MinusGoldValue" />
+  </VerticalLayout>
+</Panel>

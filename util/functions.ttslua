@@ -1,0 +1,3 @@
+function IsGameOngoing()
+    return getObjectFromGUID('5a3add').hasTag('Ongoing')
+end
