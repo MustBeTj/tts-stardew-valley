@@ -1,99 +1,85 @@
-require("util/variables")
+require('util/variables')
+require('util/functions')
 
+-- Whether the Fish Track is currently being refilled.
 Locked = false
 
-function onLoad(save_state)
-  self.createButton({
-    click_function = "Discard",
-    function_owner = self,
-    position = {0, 0.1, 1},
-    scale = {2,2,2},
-    color = {0,0.5,1,0.65},
-    tooltip = 'Discard two fish, then refill the Fish Track'
-  })
+function onLoad(_)
+    self.createButton({
+        click_function = 'Discard',
+        function_owner = self,
+        position = { 0, 0.1, 1 },
+        scale = { 2, 2, 2 },
+        color = { 0, 0.5, 1, 0.65 },
+        tooltip = 'Discard two fish, then refill the Fish Track'
+    })
 end
 
--- --
--- Discards the two rightmost fish
--- and refills the Fish Track.
+-- Discards the 2 rightmost fish tiles, then refills the Fish Track.
 function Discard()
-  if Locked == false then
-    Locked = true
+    if not Locked then
+        Locked = true
 
-    for _, fish in ipairs(getObjectFromGUID(FishDiscardQueueID).getObjects()) do
-      if fish.hasTag('Legend') then
-        getObjectFromGUID(FishBagID).putObject(fish)
-      else
-        getObjectFromGUID(FishDiscardID).putObject(fish)
-      end
-    end
-
-    StartRefill(0.5)
-  end
-end
-
--- --
--- Refill the Fish Track when a fish tile
--- leaves the scripting zone.
-function onObjectLeaveScriptingZone(zone, obj)
-  if (obj.hasTag('Fish') and Locked == false) then
-    for x = 1, 5 do
-      if zone.getGUID() == FishTrack['areas'][x] then
-        StartRefill(6)
-        break
-      end
-    end
-  end
-end
-
--- --
--- Starts the routine that refills
--- the Fish Track.
-function StartRefill(waitTime)
-  Locked = true
-  Wait.time(||startLuaCoroutine(self, 'Refill'), waitTime)
-end
-
--- --
--- Refills the Fish Track.
-function Refill(waitTime)
-  for x = 1, 5 do
-    if #getObjectFromGUID(FishTrack['areas'][x]).getObjects() == 0 then
-      getObjectFromGUID(FishBagID).takeObject({
-        position = FishTrack['positions'][1],
-        rotation = {0,180,0}
-      })
-
-      if x != 1 then
-        for y = 1, x - 1 do
-          local FishTrackArea = getObjectFromGUID(FishTrack['areas'][y])
-
-          if #FishTrackArea.getObjects() != 0 then
-            FishTrackArea.getObjects()[1].setPositionSmooth(FishTrack['positions'][y + 1])
-          end
+        for _, fish in ipairs(GetObjectsInArea(SV_ID_Areas.FishDiscardQueue)) do
+            -- TODO: Consider discarding legendary fish if the game mode is "Journey"
+            if fish.hasTag('Legend') then
+                getObjectFromGUID(SV_ID_GameObjects.FishBag).putObject(fish)
+            else
+                getObjectFromGUID(SV_ID_GameObjects.FishDiscard).putObject(fish)
+            end
         end
-      end
 
-      WaitSome(0.85)
+        StartRefill(0.5)
     end
-  end
-
-  Unlock()
-  return 1
 end
 
--- --
--- Needed in between refill steps.
-function WaitSome(time)
-  local Time = os.clock() + time
-  while os.clock() < Time do
-    coroutine.yield(0)
-  end
+-- Starts the routine that refills the Fish Track.
+function StartRefill(waitTime)
+    Locked = true
+    Wait.time(||startLuaCoroutine(self, 'Refill'), waitTime)
 end
 
--- --
--- Needed for updating a variable
--- from inside a coroutine.
+-- Refills the Fish Track.
+function Refill()
+    for x = 1, 5 do
+        if #getObjectFromGUID(SV_ID_Areas.FishTrack[x]).getObjects() == 0 then
+            getObjectFromGUID(SV_ID_GameObjects.FishBag).takeObject({
+                position = SV_Coords.FishTrack[1],
+                rotation = { 0, 180, 0 }
+            })
+
+            if x ~= 1 then
+                for y = 1, x - 1 do
+                    local FishTrackArea = getObjectFromGUID(SV_ID_Areas.FishTrack[y])
+
+                    if #FishTrackArea.getObjects() ~= 0 then
+                        FishTrackArea.getObjects()[1].setPositionSmooth(SV_Coords.FishTrack[y + 1])
+                    end
+                end
+            end
+
+            WaitSome(0.85)
+        end
+    end
+
+    Unlock()
+    return 1
+end
+
+-- Needed for updating a variable from inside a coroutine.
 function Unlock()
-  Locked = false
+    Locked = false
 end
+
+-- Refill the Fish Track when a fish tile leaves the scripting zone.
+function onObjectLeaveScriptingZone(zone, obj)
+    if (obj.hasTag('Fish') and Locked == false) then
+        for x = 1, 5 do
+            if zone.getGUID() == SV_ID_Areas.FishTrack[x] then
+                StartRefill(6)
+                break
+            end
+        end
+    end
+end
+

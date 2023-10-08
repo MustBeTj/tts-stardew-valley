@@ -1,3 +1,370 @@
+require('util/variables')
+
+--!-----------------------------------------------------------------------------
+--! Game Utilities
+--!-----------------------------------------------------------------------------
+
+-- Set the game state as ongoing.
+function StartGame()
+    getObjectFromGUID(SV_ID_GameObjects.GameBoard).addTag('Ongoing')
+end
+
+-- Check if the game is ongoing.
 function IsGameOngoing()
-    return getObjectFromGUID('5a3add').hasTag('Ongoing')
+    return getObjectFromGUID(SV_ID_GameObjects.GameBoard).hasTag('Ongoing')
+end
+
+-- Get the current season.
+function GetCurrentSeason()
+    return SV_CurrentSeason
+end
+
+-- Change the game lighting to match the specified season.
+-- TODO: Check if option is enabled.
+function SetSeasonLighting(season)
+    if season == 'Spring' then
+        Lighting.setAmbientSkyColor(ToColor(160, 117, 72))
+        Lighting.setAmbientEquatorColor(ToColor(52, 55, 154))
+    elseif season == 'Summer' then
+        Lighting.setAmbientSkyColor(ToColor(158, 121, 110))
+        Lighting.setAmbientEquatorColor(ToColor(104, 44, 72))
+    elseif season == 'Fall' then
+        Lighting.setAmbientSkyColor(ToColor(140, 99, 83))
+        Lighting.setAmbientEquatorColor(ToColor(118, 51, 44))
+    elseif season == 'Winter' then
+        Lighting.setAmbientSkyColor(ToColor(1, 54, 150))
+        Lighting.setAmbientEquatorColor(ToColor(5, 33, 137))
+    end
+
+    Lighting.light_intensity = 0.54
+    Lighting.ambient_type = 2
+    Lighting.apply()
+end
+
+--!-----------------------------------------------------------------------------
+--! General Utilities
+--!-----------------------------------------------------------------------------
+
+-- Get the specified deck.
+function GetDeck(params)
+    local DeckArea = getObjectFromGUID(SV_ID_Areas.Decks[params.category][params.name])
+
+    for _, obj in pairs(DeckArea.getObjects()) do
+        if obj.type == 'Deck' or obj.type == 'Card' then
+            return obj
+        end
+    end
+end
+
+-- Check if the required animal construction is purchased.
+function IsAnimalConstructionPurchased(ConstructionName)
+    local purchasedAnimalsTray = getObjectFromGUID(SV_ID_Areas.PurchasedAnimalsTray)
+    local isPurchased = false
+
+    for _, tile in pairs(purchasedAnimalsTray.getObjects()) do
+        if tile.getName() == ConstructionName then
+            isPurchased = true
+        end
+    end
+
+    return isPurchased
+end
+
+-- Disable a button on the specified object.
+function DisableButton(obj)
+    if obj.getButtons() then
+        obj.removeButton(0)
+    end
+end
+
+-- Check if the specified object has a button.
+function HasButton(obj)
+    return obj.getButtons() ~= nil
+end
+
+-- Get the list of objects in the specified area.
+function GetObjectsInArea(area)
+    return getObjectFromGUID(area).getObjects()
+end
+
+--!-----------------------------------------------------------------------------
+--! Reusable Button Creation Functions
+--! Used for buttons that can be disabled and re-enabled depending on a context.
+--!-----------------------------------------------------------------------------
+
+-- Create a button to purchase the animal.
+function CreateButton_BuyAnimal(obj)
+    if not HasButton(obj) then
+        obj.createButton({
+            click_function = 'Do_BuyAnimal',
+            function_owner = self,
+            position = { -0.63, 0.2, 0.67 },
+            scale = { 2, 2, 2 },
+            color = { 0, 0.5, 1, 0.68 },
+            tooltip = 'Single click to buy this animal'
+        })
+    end
+end
+
+-- Create a button to purchase the construction.
+function CreateButton_BuyConstruction(obj)
+    if not HasButton(obj) then
+        obj.createButton({
+            click_function = 'Do_BuyConstruction',
+            function_owner = self,
+            position = { -0.44, 0.2, 0.74 },
+            scale = { 2, 2, 2 },
+            color = { 0, 0.5, 1, 0.68 },
+            tooltip = 'Single click to buy this construction'
+        })
+    end
+end
+
+-- Create a button to select the starting tool.
+function CreateButton_SelectStartingTool(obj)
+    if not HasButton(obj) then
+        obj.createButton({
+            click_function = 'Do_SelectStartingTool',
+            function_owner = self,
+            label = 'Select this tool',
+            position = { 0, 0, -2.1 },
+            width = 900,
+            height = 200,
+            font_size = 100,
+        })
+    end
+end
+
+-- Create a button to take the item it's attached to.
+function CreateButton_TakeThis(obj)
+    if not HasButton(obj) then
+        obj.createButton({
+            click_function = 'Do_TakeThis',
+            function_owner = self,
+            position = { -0.7, 0.2, 0.7 },
+            scale = { 2, 2, 2 },
+            color = { 0, 0.5, 1, 0.68 },
+            tooltip = 'Take this resource'
+        })
+    end
+end
+
+--!-----------------------------------------------------------------------------
+--! Camera Utilities
+--!-----------------------------------------------------------------------------
+
+-- Set the camera to a specific location.
+function SetCameraPosition(player, location)
+    if location == 'PlayerBoard' then
+        if PlayerExists(player.color) then
+            local boardPosition = getObjectFromGUID(SV_ID_Areas.PlayerBoards[player.color].Board).getPosition()
+
+            player.lookAt({
+                position = AddVec(boardPosition, { 0, 0, -6 }),
+                pitch = 70,
+                yaw = 0,
+                distance = 35,
+            })
+        else
+            broadcastToColor('You must choose a profession first!', player.color, 'Red')
+        end
+    else
+        player.lookAt(SV_CameraPositions[location])
+    end
+end
+
+--!-----------------------------------------------------------------------------
+--! Player Utilities
+--!-----------------------------------------------------------------------------
+
+-- Check if a player exists.
+function PlayerExists(player)
+    return IsTableValue({ 'Yellow', 'Red', 'Blue', 'Green' }, player)
+end
+
+-- Get the starting player.
+function GetStartingPlayer()
+    return SV_StartingPlayer
+end
+
+-- Set the starting player.
+function SetStartingPlayer(player)
+    if (PlayerExists(player) and Player[player].seated) then
+        StartingPlayer = player
+
+        broadcastToAll('The starting player is now ' .. Player[player].steam_name, player)
+    end
+end
+
+-- Check if a player has selected their starting tool.
+function IsStartingToolSelected(player)
+    local StartingToolDeckArea = getObjectFromGUID(SV_ID_Areas.PlayerBoards.StartingTool[player])
+    local StartingToolAlreadySelected = false
+
+    if #StartingToolDeckArea.getObjects() > 0 then
+        for _, obj in pairs(StartingToolDeckArea.getObjects()) do
+            if obj.hasTag('Player Tool') then
+                StartingToolAlreadySelected = true
+            end
+        end
+    end
+
+    return StartingToolAlreadySelected
+end
+
+-- Get all player boards.
+function GetPlayerBoards()
+    return {
+        Yellow = getObjectFromGUID(SV_ID_GameObjects.PlayerBoards.Yellow.Board),
+        Red = getObjectFromGUID(SV_ID_GameObjects.PlayerBoards.Red.Board),
+        Blue = getObjectFromGUID(SV_ID_GameObjects.PlayerBoards.Blue.Board),
+        Green = getObjectFromGUID(SV_ID_GameObjects.PlayerBoards.Green.Board),
+    }
+end
+
+-- Get a player's pawn.
+function GetPlayerPawn(player)
+    return getObjectFromGUID(SV_ID_GameObjects.PlayerPawns[player])
+end
+
+-- Get a player's board.
+function GetPlayerBoard(player)
+    return getObjectFromGUID(SV_ID_GameObjects.PlayerBoards[player].Board)
+end
+
+-- Get a player's discard pile.
+function GetPlayerDiscardPile(player)
+    return getObjectFromGUID(SV_ID_GameObjects.PlayerBoards[player].DiscardPile)
+end
+
+-- Get the player's inventory.
+function GetPlayerInventory(player)
+    return getObjectFromGUID(SV_ID_Areas.PlayerBoards.Inventory[player]).getObjects()
+end
+
+-- Get the player's starting tool.
+function GetPlayerStartingTool(player)
+    local startingToolDeckArea = getObjectFromGUID(SV_ID_Areas.PlayerBoards.StartingTool[player])
+    local startingTool = nil
+
+    if #startingToolDeckArea.getObjects() > 0 then
+        for _, obj in pairs(startingToolDeckArea.getObjects()) do
+            if obj.hasTag('Player Tool') then
+                startingTool = obj
+            end
+        end
+    end
+
+    if startingTool then
+        local startingToolKey
+
+        for key, _ in pairs(SV_PlayerTools) do
+            if startingTool.hasTag(key) then
+                startingToolKey = key
+            end
+        end
+
+        return {
+            deck = startingTool,
+            key = startingToolKey,
+        }
+    end
+
+    return nil
+end
+
+-- Get the color associated with the specified profession.
+function GetProfessionColor(profession)
+    return SV_ProfessionColors[profession]
+end
+
+-- Get the profession associated with the specified color.
+function GetColorProfession(color)
+    for profession, professionColor in pairs(SV_ProfessionColors) do
+        if professionColor == color then
+            return profession
+        end
+    end
+end
+
+-- Ping an object for a player.
+function PingObject(player, object)
+    if PlayerExists(player) and Player[player].seated and object ~= nil then
+        Player[player].pingTable(object.getPosition())
+    end
+end
+
+-- Highlight an object for a player.
+function HighlightObject(player, object, duration)
+    duration = duration or 2
+
+    if PlayerExists(player) and Player[player].seated and object ~= nil then
+        object.highlightOn(player, duration)
+    end
+end
+
+--!-----------------------------------------------------------------------------
+--! UI Utilities
+--!-----------------------------------------------------------------------------
+
+-- Toggle the camera positions menu.
+function UI_ToggleCameraControls()
+    if UI_ShowCameraControls then
+        UI_ShowCameraControls = false
+        UI.hide('CameraControlsOptions')
+        UI.setAttribute('CameraControls', 'width', 300)
+        UI.setAttribute('CameraControls', 'height', 40)
+        UI.setAttribute('CameraControlsToggle', 'text', '▲')
+        UI.setAttribute('CameraControlsToggle', 'tooltip', 'Show camera position options')
+    else
+        UI_ShowCameraControls = true
+        UI.show('CameraControlsOptions')
+        UI.setAttribute('CameraControls', 'width', 1200)
+        UI.setAttribute('CameraControls', 'height', 150)
+        UI.setAttribute('CameraControlsToggle', 'text', '▼')
+        UI.setAttribute('CameraControlsToggle', 'tooltip', 'Hide camera position options')
+    end
+
+    UI.setAttribute('CameraControlsToggle', 'textColor', 'rgb(1,1,1)')
+end
+
+-- Show camera controls by default.
+UI_ShowCameraControls = true
+
+--!-----------------------------------------------------------------------------
+--! Language Utilities
+--!-----------------------------------------------------------------------------
+
+-- Combine 2 vectors.
+function AddVec(v1, v2)
+    return { v1[1] + v2[1], v1[2] + v2[2], v1[3] + v2[3] }
+end
+
+-- Check if an item is in a table.
+function IsTableValue(table, item)
+    for key, value in pairs(table) do
+        if value == item then
+            return key
+        end
+    end
+
+    return false
+end
+
+-- Check if a table contains a key.
+function IsTableKey(table, key)
+    return table[key] ~= nil
+end
+
+-- Converts an RGB color to a table.
+function ToColor(r, g, b)
+    return { r = r / 255, g = g / 255, b = b / 255 }
+end
+
+-- Wait for a specified amount of time.
+function WaitSome(time)
+    local Time = os.clock() + time
+    while os.clock() < Time do
+        coroutine.yield(0)
+    end
 end

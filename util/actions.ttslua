@@ -1,0 +1,531 @@
+require('util/variables')
+require('util/functions')
+
+-- Purchase an animal from the shop and place it on the purchased animals tray.
+function Do_BuyAnimal(tile)
+    if not Locked_Do_BuyAnimal then
+        Locked_Do_BuyAnimal = true
+
+        local animalName = tile.getName()
+        local requiredConstruction = SV_Config.AnimalConstructions[animalName]
+
+        if IsAnimalConstructionPurchased(requiredConstruction) then
+            local newTilePosition
+
+            -- If the animal is a chicken or cow, we need to check how many of them are already purchased.
+            -- This is because chickens and cows are the only animals that can be purchased multiple times.
+            if animalName == 'Chicken' or animalName == 'Cow' then
+                local animalsCount = 0
+
+                for _, ownedAnimal in pairs(GetObjectsInArea(SV_ID_Areas.PurchasedAnimalsTray)) do
+                    if ownedAnimal.getName() == animalName then
+                        animalsCount = animalsCount + 1
+                    end
+                end
+
+                newTilePosition = SV_Coords.PurchasedAnimals[animalName .. (animalsCount + 1)]
+            else
+                -- Otherwise, we can just use the animal's name to get its position.
+                newTilePosition = SV_Coords.PurchasedAnimals[animalName]
+            end
+
+            -- Move the animal to the purchased animals tray.
+            tile.setPositionSmooth(newTilePosition, false)
+
+            -- Broadcast a message to all players.
+            broadcastToAll(animalName .. ' was purchased!')
+        else
+            -- The required construction hasn't been purchased yet, so we can't purchase the animal.
+            -- Broadcast a message to the player.
+            broadcastToAll('You have to build a ' .. requiredConstruction .. ' in order to purchase a ' .. animalName .. '!', 'Red')
+        end
+
+        Wait.time(function()
+            Locked_Do_BuyAnimal = false
+        end, 0.5)
+    end
+end
+
+-- Purchase a construction from the shop and place it on the purchased constructions tray.
+function Do_BuyConstruction(tile)
+    if not Locked_Do_BuyConstruction then
+        Locked_Do_BuyConstruction = true
+
+        local constructionName = tile.getName()
+        local newTilePosition
+
+        -- If the construction is a coop or barn, we need to move it to the purchased animals tray.
+        if constructionName == 'Coop' or constructionName == 'Barn' then
+            newTilePosition = SV_Coords.PurchasedAnimals[constructionName]
+        else
+            -- Otherwise, we can just use the construction's name to get its position.
+            local constructionsCount = 0
+
+            for _, const in pairs(GetObjectsInArea(SV_ID_Areas.PurchasedConstructionsTray)) do
+                if const.hasTag('Construction') then
+                    constructionsCount = constructionsCount + 1
+                end
+            end
+
+            newTilePosition = SV_Coords.PurchasedConstructions[constructionsCount + 1]
+        end
+
+        -- Move the construction to the appropriate tray.
+        tile.setPositionSmooth(newTilePosition, false)
+
+        -- Broadcast a message to all players.
+        broadcastToAll(constructionName .. ' was built!')
+
+        Wait.time(function()
+            Locked_Do_BuyConstruction = false
+        end, 0.5)
+    end
+end
+
+-- Harvest a crop and put it in the player's inventory.
+function Do_HarvestCrop(crop, player, index)
+    local targetPlayer
+
+    if PlayerExists(player) then
+        targetPlayer = player
+    else
+        broadcastToColor("You don't have an inventory! Select a profession before playing", player, 'Red')
+        broadcastToAll('Moving harvested crop to the Starting Player', 'Yellow')
+
+        targetPlayer = GetStartingPlayer()
+    end
+
+    -- Bail if we can't find a player with an inventory.
+    if not Player[targetPlayer].seated then
+        broadcastToAll('Could not find a player with an inventory. Cannot harvest crop.', 'Red')
+        return
+    end
+
+    -- Move the crop to the player's inventory.
+    local tilePosition = AddVec(crop.getPosition(), { 0, 0.5, 0 })
+    tilePosition = AddVec(GetPlayerDiscardPile(player).getPosition(), { 0, tilePosition[2], -4 })
+    crop.setPositionSmooth(tilePosition, false)
+
+    Wait.time(function()
+        Do_TakeResource({
+            player = targetPlayer,
+            resource = crop,
+        })
+    end, ((index - 1) * 0.5) + 1)
+end
+
+-- Plant a crop in the field.
+function Do_PlantCrop(bag)
+    if not Locked_Do_PlantCrop then
+        Locked_Do_PlantCrop = true
+
+        local WaterValue = 2
+
+        for x, cropBags in ipairs(SV_ID_GameObjects.SupplyBags.Crops) do
+            if IsTableValue(cropBags, bag.getGUID()) then
+                WaterValue = x + 1
+                break
+            end
+        end
+
+        bag.takeObject({
+            position = SV_Coords.FarmFields[WaterValue],
+            rotation = { 0, 180, 0 }
+        })
+
+        broadcastToAll(string.gsub(bag.getName(), 'Supply: ', '') .. ' seed planted!')
+
+        Wait.time(function()
+            Locked_Do_PlantCrop = false
+        end, 0.5)
+    end
+end
+
+-- Replace the forageables on the board.
+function Do_ReplaceForageables(season)
+    if not Locked_Do_ReplaceForageables then
+        Locked_Do_ReplaceForageables = true
+
+        -- Remove existing tiles (destroys tiles).
+        local existingForageables = GetObjectsInArea(SV_ID_Areas.BoardForageables)
+
+        if #existingForageables > 0 then
+            for _, tile in ipairs(existingForageables) do
+                for _, ph_season in ipairs(SV_Seasons) do
+                    if tile.hasTag(ph_season) then
+                        destroyObject(tile)
+                    end
+                end
+            end
+        end
+
+        -- Place new tiles.
+        local refillBagIDs = SV_ID_GameObjects.ForageableRefillBags[season]
+
+        local forageBag = getObjectFromGUID(refillBagIDs.Forage).clone({
+            position = SV_Coords.ForageableBagClonePositions.Forage,
+        })
+
+        local treesBag = getObjectFromGUID(refillBagIDs.Trees).clone({
+            position = SV_Coords.ForageableBagClonePositions.Trees,
+        })
+
+        Wait.time(function()
+            for x = 1, #forageBag.getObjects() do
+                Wait.time(function()
+                    local tile = forageBag.takeObject({
+                        position = SV_Coords.ForageableSlots.Forage[x],
+                        rotation = { 0, 180, 180 },
+                    })
+
+                    CreateButton_TakeThis(tile)
+                end, ((x - 1) * 0.1) + 0.5)
+            end
+
+            for x = 1, #treesBag.getObjects() do
+                Wait.time(function()
+                    local tile = treesBag.takeObject({
+                        position = SV_Coords.ForageableSlots.Trees[x],
+                        rotation = { 0, 180, 180 }
+                    })
+
+                    CreateButton_TakeThis(tile)
+                end, ((x - 1) * 0.1) + 1.5)
+            end
+
+            Wait.time(function()
+                -- Delete cloned bags.
+                destroyObject(forageBag)
+                destroyObject(treesBag)
+
+                Locked_Do_ReplaceForageables = false
+            end, 4)
+        end, 1)
+    end
+end
+
+-- Select a profession.
+function Do_SelectProfession(board, player)
+    -- Get the profession from the board tags.
+    local profession
+
+    if board.hasTag('PB_Mining') then
+        profession = 'Miner'
+    elseif board.hasTag('PB_Foraging') then
+        profession = 'Forager'
+    elseif board.hasTag('PB_Fishing') then
+        profession = 'Fisher'
+    elseif board.hasTag('PB_Farming') then
+        profession = 'Farmer'
+    end
+
+    -- Get the profession color.
+    local professionColor = GetProfessionColor(profession)
+
+    if professionColor == player then
+        -- The player already chose this profession.
+        broadcastToColor('You already choose this profession', player, 'Grey')
+        return
+    end
+
+    if Player[professionColor].seated then
+        -- Someone already chose this profession.
+        broadcastToColor('Someone already chose this profession', player, 'Grey')
+    else
+        -- Ask the player to give their pawn a name.
+        Player[player].showInputDialog("What is your name?", Player[player].steam_name, function(name)
+            if name ~= '' then
+                -- Set the player's color.
+                Player[player].changeColor(professionColor)
+
+                -- Set the player's name.
+                GetPlayerPawn(professionColor).setName(name)
+                broadcastToAll(name .. ' the ' .. profession .. ' has moved into the farm!', professionColor)
+
+                Wait.time(function()
+                    -- Reset the previous pawn's name.
+                    local previousColor = player
+                    player = professionColor
+
+                    if IsTableValue(SV_PlayerColors, previousColor) and not Player[previousColor].seated then
+                        GetPlayerPawn(previousColor).setName(GetColorProfession(previousColor))
+
+                        -- Move the selected starting tool back to the tray.
+                        if IsStartingToolSelected(previousColor) then
+                            local previousTool = GetPlayerStartingTool(previousColor)
+
+                            if previousTool then
+                                previousTool.deck.setPositionSmooth(getObjectFromGUID(SV_ID_Areas.StartingToolSelection[previousTool.key]).getPosition(), false)
+                            end
+                        end
+                    end
+
+                    -- Check if the player has already selected a starting tool.
+                    if not IsStartingToolSelected(player) then
+                        broadcastToColor('Now select your starting tool', player, 'White')
+
+                        Player[player].lookAt({
+                            position = getObjectFromGUID(SV_ID_GameObjects.StartingToolSelectionTray).getPosition(),
+                            pitch = 180,
+                            yaw = 0,
+                            distance = 15,
+                        })
+                    end
+                end, 0.5)
+            end
+        end)
+    end
+end
+
+-- Select a starting tool.
+function Do_SelectStartingTool(deck, player)
+    if PlayerExists(player) then
+        if IsStartingToolSelected(player) then
+            broadcastToColor('You have already selected your starting tool!', player, 'Red')
+        else
+            deck.setPositionSmooth(SV_Coords.PlayerStartingTools[player])
+            deck.removeButton(0)
+
+            Player[player].lookAt({
+                position = GetPlayerBoard(player).getPosition(),
+                pitch = 180,
+                yaw = 0,
+                distance = 25,
+            })
+
+            Wait.time(function()
+                Player[player].lookAt({
+                    position = { 0, 0, -20 },
+                    pitch = 50,
+                    yaw = 0,
+                    distance = 100,
+                })
+            end, 1.5)
+        end
+    else
+        broadcastToColor('Select a profession before selecting a tool!', player, 'Red')
+    end
+end
+
+-- Set the current season.
+function Do_SetCurrentSeason(season)
+    if not Locked_Do_SetCurrentSeason then
+        Locked_Do_SetCurrentSeason = true
+
+        SV_CurrentSeason = season
+
+        -- Replace forageables.
+        Do_ReplaceForageables(season)
+
+        -- Change the lighting.
+        SetSeasonLighting(season)
+
+        -- Play music.
+        local Jukebox = getObjectFromGUID(SV_ID_GameObjects.Jukebox)
+        Jukebox.call('playCautiously', season)
+
+        -- Set weather.
+        -- TODO: Check error when changing weather.
+        local weatherBox = getObjectFromGUID(SV_ID_GameObjects.WeatherController)
+
+        if season == 'Winter' then
+            weatherBox.call('ChangeWeather', 'Snowy')
+        else
+            weatherBox.call('ChangeWeather', 'Clear')
+        end
+
+        -- Broadcast a message to all players.
+        local messageColor
+
+        if season == 'Spring' then
+            messageColor = 'Pink'
+        elseif season == 'Summer' then
+            messageColor = 'Yellow'
+        elseif season == 'Fall' then
+            messageColor = 'Orange'
+        elseif season == 'Winter' then
+            messageColor = 'Blue'
+        end
+
+        broadcastToAll('It is now ' .. season .. '!', messageColor)
+
+        Wait.time(function()
+            Locked_Do_SetCurrentSeason = false
+        end, 6)
+    end
+end
+
+-- Spawn the specified number of gold pieces from the bank.
+function Do_SpawnGold(obj)
+    if not Locked_Do_SpawnGold then
+        Locked_Do_SpawnGold = true
+
+        local goldValue = obj.getName()
+        local goldBag = getObjectFromGUID(SV_ID_GameObjects.BankBags.Gold)
+
+        for x = 1, tonumber(goldValue) do
+            local xPos
+
+            if x == 1 or x == 6 then
+                xPos = 0
+            elseif x == 2 or x == 7 then
+                xPos = -1.25
+            elseif x == 3 or x == 8 then
+                xPos = 1.25
+            elseif x == 4 or x == 9 then
+                xPos = -2.5
+            elseif x == 5 or x == 10 then
+                xPos = 2.5
+            end
+
+            Wait.time(function()
+                goldBag.takeObject({
+                    position = { -2.51 + xPos, ((x - 1) * 0.5) + 8, -30.34 },
+                })
+            end, (x - 1) * 0.05)
+        end
+
+        Wait.time(function()
+            Locked_Do_SpawnGold = false
+        end, 0.5)
+    end
+end
+
+-- Spawn a heart from the bank.
+function Do_SpawnHeart()
+    if not Locked_Do_SpawnHeart then
+        Locked_Do_SpawnHeart = true
+
+        local HeartBag = getObjectFromGUID(SV_ID_GameObjects.BankBags.Hearts)
+
+        HeartBag.takeObject({
+            position = { -2.51, 8, -33.34 },
+        })
+
+        Wait.time(function()
+            Locked_Do_SpawnHeart = false
+        end, 0.5)
+    end
+end
+
+-- Take the specified resource and put it in the player's inventory.
+function Do_TakeResource(params)
+    if PlayerExists(params.player) then
+        Wait.time(function()
+            local takenObj
+
+            -- Decide where to put the resource.
+            local inventoryItems = GetPlayerInventory(params.player)
+
+            if #inventoryItems + 1 > 6 then
+                -- Goes to the discard pile.
+                local discardPilePosition = GetPlayerDiscardPile(params.player).getPosition()
+
+                if params.bag then
+                    takenObj = params.bag.takeObject({
+                        position = AddVec(discardPilePosition, { 0, 10, 0 }),
+                        rotation = { 0, 180, 0 }
+                    })
+                elseif params.resource then
+                    takenObj = params.resource
+                    params.resource.setPositionSmooth(AddVec(discardPilePosition, { 0, 10, 0 }), false)
+                end
+            else
+                -- Goes to the player inventory.
+                local playerBoardPosition = GetPlayerBoard(params.player).getPosition()
+
+                -- Reorganize the player inventory.
+                for x, item in ipairs(inventoryItems) do
+                    item.setPositionSmooth(AddVec(playerBoardPosition, SV_Coords.PlayerBoardInventoryOffsets[x]), false)
+                end
+
+                if params.bag then
+                    takenObj = params.bag.takeObject({
+                        position = AddVec(playerBoardPosition, SV_Coords.PlayerBoardInventoryOffsets[#inventoryItems + 1]),
+                        rotation = { 0, 180, 0 }
+                    })
+                elseif params.resource then
+                    takenObj = params.resource
+                    params.resource.setPositionSmooth(AddVec(playerBoardPosition, SV_Coords.PlayerBoardInventoryOffsets[#inventoryItems + 1]), false)
+                end
+            end
+
+            takenObj.interactable = false
+            takenObj.highlightOn(params.player, 2)
+
+            Wait.time(function()
+                takenObj.interactable = true
+            end, 0.5)
+        end, 0.2)
+    else
+        broadcastToColor("You don't have an inventory! Select a profession before playing.", params.player, 'Red')
+    end
+end
+
+-- Allows the player to take the specified resource from the bag.
+-- This can be used by buttons.
+function Do_TakeThis(obj, player)
+    Do_TakeResource({
+        player = player,
+        resource = obj,
+    })
+
+    -- Remove the button.
+    DisableButton(obj)
+end
+
+-- Take the specified resource from the bag and put it in the player's inventory.
+function Do_TakeResourceFromBag(bag, player)
+    if not Locked_Do_TakeResourceFromBag then
+        Locked_Do_TakeResourceFromBag = true
+
+        Do_TakeResource({
+            bag = bag,
+            player = player
+        })
+
+        Wait.time(function()
+            Locked_Do_TakeResourceFromBag = false
+        end, 1)
+    end
+end
+
+-- Water all crops.
+function Do_WaterCrops(_, player)
+    if not Locked_Do_WaterCrops then
+        Locked_Do_WaterCrops = true
+
+        for x = 1, 5 do
+            Wait.time(function()
+                local y = 6 - x
+                local plantedCrops = GetObjectsInArea(SV_ID_Areas.FarmFields[y])
+
+                if #plantedCrops ~= 0 then
+                    for z, tile in ipairs(plantedCrops) do
+                        if y == 5 then
+                            Do_HarvestCrop(tile, player, z)
+                        else
+                            local tilePosition = AddVec(tile.getPosition(), { 0, 0.5, 0 })
+                            tile.setPositionSmooth(AddVec(SV_Coords.FarmFields[x - 1], { 0, tilePosition[2] - 4, 0 }), false, true)
+                        end
+                    end
+                end
+            end, (x - 1) * 0.1)
+        end
+
+        Wait.time(function()
+            Locked_Do_WaterCrops = false
+        end, 0.5)
+    end
+end
+
+-- The following variables are used to prevent the player from repeating actions too quickly.
+Locked_Do_BuyAnimal = false
+Locked_Do_BuyConstruction = false
+Locked_Do_PlantCrop = false
+Locked_Do_ReplaceForageables = false
+Locked_Do_SetCurrentSeason = false
+Locked_Do_SpawnGold = false
+Locked_Do_SpawnHeart = false
+Locked_Do_TakeResourceFromBag = false
+Locked_Do_WaterCrops = false

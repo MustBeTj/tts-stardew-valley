@@ -12,7 +12,7 @@
             Can be true or false. True prints, false does not print. ]]--
 
 radius = 4
-height = 4
+height = 8
 printResultsToChat = false
 
 --[[    End of edit section. below is the functional code, commented.    ]]--

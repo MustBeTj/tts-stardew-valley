@@ -1,7 +1,7 @@
 <!-- Xml UI. See documentation: https://api.tabletopsimulator.com/ui/introUI/ -->
 <Panel
   width="1200"
-  id="CameraPositions"
+  id="CameraControls"
   height="150"
   color="rgba(0,0,0,0.5)"
   padding="4"
@@ -14,8 +14,8 @@
       <Text width="100%" color="rgb(1,1,1)" flexibleWidth="100">Camera Controls</Text>
       <Button
         text="▼"
-        id="CameraPositionsToggle"
-        onClick="ToggleCameraPositions"
+        id="CameraControlsToggle"
+        onClick="UI_ToggleCameraControls"
         ignoreLayout="true"
         width="30"
         height="30"
@@ -26,34 +26,34 @@
       />
     </HorizontalLayout>
 
-    <HorizontalLayout id="CameraPositionsOptions">
+    <HorizontalLayout id="CameraControlsOptions">
       <VerticalLayout>
-        <Button onClick="SetCamera(Board)" text="Board" color="rgb(0.4, 0.4, 0.4)" textColor="rgb(1,1,1)" />
-        <Button onClick="SetCamera(RuleBook)" text="Rule Book" color="rgb(0.8, 0.8, 0.8)" />
+        <Button onClick="SetCameraPosition(Board)" text="Board" color="rgb(0.4, 0.4, 0.4)" textColor="rgb(1,1,1)" />
+        <Button onClick="SetCameraPosition(RuleBook)" text="Rule Book" color="rgb(0.8, 0.8, 0.8)" />
       </VerticalLayout>
 
       <VerticalLayout>
         <HorizontalLayout>
-          <Button onClick="SetCamera(SeasonDeck)" text="Season Deck" color="rgb(1, 0.85, 1)" />
-          <Button onClick="SetCamera(Bank)" text="Bank" color="rgb(1, 0.95, 0.55)" />
-          <Button onClick="SetCamera(PlayerBoard)" text="Your Board" color="rgb(0.5, 0.9, 0.5)" />
-          <Button onClick="SetCamera(Dice)" text="Dice" color="rgb(0.8, 1, 1)" />
+          <Button onClick="SetCameraPosition(SeasonDeck)" text="Season Deck" color="rgb(1, 0.85, 1)" />
+          <Button onClick="SetCameraPosition(Bank)" text="Bank" color="rgb(1, 0.95, 0.55)" />
+          <Button onClick="SetCameraPosition(PlayerBoard)" text="Your Board" color="rgb(0.5, 0.9, 0.5)" />
+          <Button onClick="SetCameraPosition(Dice)" text="Dice" color="rgb(0.8, 1, 1)" />
         </HorizontalLayout>
 
         <HorizontalLayout>
-          <Button onClick="SetCamera(Bundles)" text="Bundles" />
-          <Button onClick="SetCamera(Goals)" text="Goals" />
-          <Button onClick="SetCamera(Shop)" text="Shop" />
-          <Button onClick="SetCamera(Farm)" text="Farm" />
-          <Button onClick="SetCamera(FishTrack)" text="Fish Track" />
-          <Button onClick="SetCamera(ItemDecks)" text="Item Decks" />
-          <Button onClick="SetCamera(Mines)" text="Mines" />
-          <Button onClick="SetCamera(Museum)" text="Museum" />
-          <Button onClick="SetCamera(Jukebox)" text="Jukebox" color="rgb(1, 0.95, 0.55)" />
+          <Button onClick="SetCameraPosition(Bundles)" text="Bundles" />
+          <Button onClick="SetCameraPosition(Goals)" text="Goals" />
+          <Button onClick="SetCameraPosition(Shop)" text="Shop" />
+          <Button onClick="SetCameraPosition(Farm)" text="Farm" />
+          <Button onClick="SetCameraPosition(FishTrack)" text="Fish Track" />
+          <Button onClick="SetCameraPosition(ItemDecks)" text="Item Decks" />
+          <Button onClick="SetCameraPosition(Mines)" text="Mines" />
+          <Button onClick="SetCameraPosition(Museum)" text="Museum" />
+          <Button onClick="SetCameraPosition(Jukebox)" text="Jukebox" color="rgb(1, 0.95, 0.55)" />
         </HorizontalLayout>
       </VerticalLayout>
 
-      <Button onClick="SetCamera(Reset)" text="Reset" color="rgb(0.8, 0.8, 0.8)" />
+      <Button onClick="SetCameraPosition(Reset)" text="Reset" color="rgb(0.8, 0.8, 0.8)" />
     </HorizontalLayout>
   </VerticalLayout>
 </Panel>

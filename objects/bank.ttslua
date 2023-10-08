@@ -1,113 +1,115 @@
-require("util/variables")
+require('util/variables')
+require('util/functions')
 
+-- Set the initial UI state.
 function onLoad()
-  self.UI.setAttribute('GoldValue', 'text', 0)
-  self.UI.setAttribute('HeartValue', 'text', 0)
+    self.UI.setAttribute('GoldValue', 'text', 0)
+    self.UI.setAttribute('HeartValue', 'text', 0)
 end
 
--- --
--- Adds a discard button to the user bank tray.
+-- Toggle the "Pay" button.
 function TogglePayButton(state)
-  if state == 'on' then
-    if not self.getButtons() then
-      self.createButton({
-        click_function = 'Discard',
-        function_owner = self,
-        position = {1.3245, 0.2, 1.17},
-        width = 350,
-        font_size = 50,
-        label = 'Pay',
-        color = {0.3, 0.9, 0.3},
-        tooltip = 'Discard all the gold and hearts in this area',
-      })
+    if state == 'on' then
+        if not self.getButtons() then
+            self.createButton({
+                click_function = 'ProcessPayment',
+                function_owner = self,
+                position = { 1.3245, 0.2, 1.17 },
+                width = 350,
+                font_size = 50,
+                label = 'Pay',
+                color = { 0.3, 0.9, 0.3 },
+                tooltip = 'Discard all the gold and hearts in this area',
+            })
+        end
+    else
+        DisableButton(self)
     end
-  else
-    if self.getButtons() then
-      self.removeButton(0)
+end
+
+-- Discard all the gold and hearts in the "BankPayments" area.
+function ProcessPayment()
+    -- Used to create a delay between each object destruction.
+    local index = 0
+
+    for _, obj in pairs(GetObjectsInArea(SV_ID_Areas.BankPayments)) do
+        if obj.hasTag('Heart') or obj.hasTag('Gold') then
+            index = index + 1
+            Wait.time(function()
+                obj.setPositionSmooth({ 5.5, 50, -31.9 })
+                Wait.time(function()
+                    destroyObject(obj)
+                end, 1)
+            end, (index - 1) * 0.05)
+        end
     end
-  end
 end
 
--- --
--- Discards all the gold and hearts inside the discard area.
-function Discard()
-  local DiscardArea = getObjectFromGUID(UserBankIDs['DiscardArea'])
-  local index = 0
+-- Recounts the number of gold and heart in the bank.
+function RecountBankBalance()
+    local goldValue = 0
+    local heartsValue = 0
 
-  for _, obj in pairs(DiscardArea.getObjects()) do
-    if obj.hasTag('Heart') or obj.hasTag('Gold') then
-      index = index + 1
-      Wait.time(function()
-        obj.setPositionSmooth({5.5, 50, -31.9})
-        Wait.time(function()
-          destroyObject(obj)
-        end, 1)
-      end, (index - 1) * 0.05)
+    for _, obj in pairs(GetObjectsInArea(SV_ID_Areas.BankBalance)) do
+        if obj.hasTag('Gold') then
+            goldValue = goldValue + 1
+        end
+        if obj.hasTag('Heart') then
+            heartsValue = heartsValue + 1
+        end
     end
-  end
+
+    self.UI.setAttribute('GoldValue', 'text', goldValue)
+    self.UI.setAttribute('HeartValue', 'text', heartsValue)
 end
 
--- --
--- Recounts the number of gold and heart.
-function RecountBankValues()
-  local GoldValue = 0
-  local HeartValue = 0
+-- Recounts the number of gold and heart in the payments area.
+function RecountPaymentAmount()
+    local goldValue = 0
+    local heartsValue = 0
 
-  for _, obj in pairs(getObjectFromGUID(UserBankIDs['BankArea']).getObjects()) do
-    if obj.hasTag('Gold') then GoldValue = GoldValue + 1 end
-    if obj.hasTag('Heart') then HeartValue = HeartValue + 1 end
-  end
+    for _, obj in pairs(GetObjectsInArea(SV_ID_Areas.BankPayments)) do
+        if obj.hasTag('Gold') then
+            goldValue = goldValue + 1
+        end
+        if obj.hasTag('Heart') then
+            heartsValue = heartsValue + 1
+        end
+    end
 
-  self.UI.setAttribute('GoldValue', 'text', GoldValue)
-  self.UI.setAttribute('HeartValue', 'text', HeartValue)
+    if goldValue == 0 then
+        self.UI.setAttribute('MinusGoldValue', 'text', '')
+    else
+        self.UI.setAttribute('MinusGoldValue', 'text', '-' .. goldValue .. ' Gold')
+    end
+
+    if heartsValue == 0 then
+        self.UI.setAttribute('MinusHeartValue', 'text', '')
+    else
+        self.UI.setAttribute('MinusHeartValue', 'text', '-' .. heartsValue .. ' Heart')
+    end
+
+    if goldValue > 0 or heartsValue > 0 then
+        TogglePayButton('on')
+    else
+        TogglePayButton('off')
+    end
 end
 
--- --
--- Recounts the number of gold and heart to be discarted.
-function RecountDiscardValues()
-  local GoldValue = 0
-  local HeartValue = 0
-
-  for _, obj in pairs(getObjectFromGUID(UserBankIDs['DiscardArea']).getObjects()) do
-    if obj.hasTag('Gold') then GoldValue = GoldValue + 1 end
-    if obj.hasTag('Heart') then HeartValue = HeartValue + 1 end
-  end
-
-  if GoldValue == 0 then
-    self.UI.setAttribute('MinusGoldValue', 'text', '')
-  else
-    self.UI.setAttribute('MinusGoldValue', 'text', '-'..GoldValue..' Gold')
-  end
-
-  if HeartValue == 0 then
-    self.UI.setAttribute('MinusHeartValue', 'text', '')
-  else
-    self.UI.setAttribute('MinusHeartValue', 'text', '-'..HeartValue..' Heart')
-  end
-
-  if GoldValue > 0 or HeartValue > 0 then
-    TogglePayButton('on')
-  else
-    TogglePayButton('off')
-  end
-end
-
--- --
--- Triggers the RecountBankValues function.
-function onObjectLeaveScriptingZone(zone)
-  if zone.getGUID() == UserBankIDs['BankArea'] then
-    RecountBankValues()
-  elseif zone.getGUID() == UserBankIDs['DiscardArea'] then
-    RecountDiscardValues()
-  end
-end
-
--- --
--- Triggers the RecountBankValues function.
+-- Trigger recounting when an object enters bank areas.
 function onObjectEnterScriptingZone(zone)
-  if zone.getGUID() == UserBankIDs['BankArea'] then
-    RecountBankValues()
-  elseif zone.getGUID() == UserBankIDs['DiscardArea'] then
-    RecountDiscardValues()
-  end
+    if zone.getGUID() == SV_ID_Areas.BankBalance then
+        RecountBankBalance()
+    elseif zone.getGUID() == SV_ID_Areas.BankPayments then
+        RecountPaymentAmount()
+    end
+end
+
+-- Trigger recounting when an object leaves bank areas.
+function onObjectLeaveScriptingZone(zone)
+    if zone.getGUID() == SV_ID_Areas.BankBalance then
+        RecountBankBalance()
+    elseif zone.getGUID() == SV_ID_Areas.BankPayments then
+        RecountPaymentAmount()
+    end
 end

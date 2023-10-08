@@ -1,69 +1,61 @@
-require("util/variables")
+require('util/variables')
+require('util/actions')
+require('util/functions')
 
-CurrentSeason = 'Spring'
+function onLoad(_)
+    self.createButton({
+        click_function = 'PlaceSpringForageables',
+        function_owner = self,
+        position = { 0, 0.2, -0.32 },
+        width = 450,
+        height = 55,
+        color = { 1, 1, 1, 0 },
+        tooltip = 'Set Spring tiles'
+    })
 
-function onLoad(save_state)
-  self.createButton({
-    click_function = 'PlaceSpringForageables',
-    function_owner = self,
-    position = {0,0.2,-0.32},
-    width = 450,
-    height = 55,
-    color = {1,1,1,0},
-    tooltip = 'Set Spring tiles'
-  })
+    self.createButton({
+        click_function = 'PlaceSummerForageables',
+        function_owner = self,
+        position = { 0, 0.2, -0.03 },
+        width = 450,
+        height = 55,
+        color = { 1, 1, 1, 0 },
+        tooltip = 'Set Summer tiles'
+    })
 
-  self.createButton({
-    click_function = 'PlaceSummerForageables',
-    function_owner = self,
-    position = {0,0.2,-0.03},
-    width = 450,
-    height = 55,
-    color = {1,1,1,0},
-    tooltip = 'Set Summer tiles'
-  })
+    self.createButton({
+        click_function = 'PlaceFallForageables',
+        function_owner = self,
+        position = { 0, 0.2, 0.27 },
+        width = 450,
+        height = 55,
+        color = { 1, 1, 1, 0 },
+        tooltip = 'Set Fall tiles'
+    })
 
-  self.createButton({
-    click_function = 'PlaceFallForageables',
-    function_owner = self,
-    position = {0,0.2,0.27},
-    width = 450,
-    height = 55,
-    color = {1,1,1,0},
-    tooltip = 'Set Fall tiles'
-  })
-
-  self.createButton({
-    click_function = 'PlaceWinterForageables',
-    function_owner = self,
-    position = {0, 0.2, 0.56},
-    width = 450,
-    height = 55,
-    color = {1,1,1,0},
-    tooltip = 'Set Winter tiles'
-  })
+    self.createButton({
+        click_function = 'PlaceWinterForageables',
+        function_owner = self,
+        position = { 0, 0.2, 0.56 },
+        width = 450,
+        height = 55,
+        color = { 1, 1, 1, 0 },
+        tooltip = 'Set Winter tiles'
+    })
 end
 
 function PlaceSpringForageables()
-  Global.call('PlaceForageables', 'Spring')
-  CurrentSeason = 'Spring'
+    Do_SetCurrentSeason('Spring')
 end
 
 function PlaceSummerForageables()
-  Global.call('PlaceForageables', 'Summer')
-  CurrentSeason = 'Summer'
+    Do_SetCurrentSeason('Summer')
 end
 
 function PlaceFallForageables()
-  Global.call('PlaceForageables', 'Fall')
-  CurrentSeason = 'Fall'
+    Do_SetCurrentSeason('Fall')
 end
 
 function PlaceWinterForageables()
-  Global.call('PlaceForageables', 'Winter')
-  CurrentSeason = 'Winter'
-end
-
-function GetCurrentSeason()
-  return CurrentSeason
+    Do_SetCurrentSeason('Winter')
 end
