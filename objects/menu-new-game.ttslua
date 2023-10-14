@@ -92,8 +92,6 @@ end
 
 -- Starts the game.
 function Init_StartGame(gameType, goals, bundles, constructions)
-    local playersReady = false
-
     -- Hide this board
     self.interactable = false
     self.setColorTint({ r = 0, g = 0, b = 0, a = 0 })

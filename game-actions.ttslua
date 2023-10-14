@@ -500,7 +500,6 @@ function Do_TakeResource(params)
             local inventoryItems = util().call('GetPlayerInventory', params.player)
 
             if #inventoryItems + 1 > 6 then
-                -- TODO: Stop sending the resource to the discard pile.
                 -- Goes to the discard pile.
                 if params.bag then
                     takenObj = params.bag.takeObject({

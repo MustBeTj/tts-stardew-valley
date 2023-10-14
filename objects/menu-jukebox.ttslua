@@ -175,7 +175,7 @@ end
 function next()
     local tracks = #MusicPlayer.getPlaylist()
     if MusicPlayer.playlistIndex == tracks - 1 then
-        for i = 1, tracks - 1 do
+        for _ = 1, tracks - 1 do
             MusicPlayer.skipBack()
         end
     else
@@ -187,7 +187,7 @@ function previous()
     if MusicPlayer.playlistIndex > 0 then
         MusicPlayer.skipBack()
     else
-        for i = 1, #MusicPlayer.getPlaylist() - 1 do
+        for _ = 1, #MusicPlayer.getPlaylist() - 1 do
             MusicPlayer.skipForward()
         end
     end
@@ -213,16 +213,16 @@ function resume(season)
     playCautiously(season)
 end
 
-function onObjectRotate(object, spin, flip)
-    if object != self then
-    return
+function onObjectRotate(object, _, flip)
+    if object ~= self then
+        return
     end
     if flip == 0 then
-    if Playing then
-    MusicPlayer.play()
-    end
+        if Playing then
+            MusicPlayer.play()
+        end
     else
-    MusicPlayer.pause()
+        MusicPlayer.pause()
     end
 end
 
