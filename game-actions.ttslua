@@ -154,7 +154,14 @@ function Do_HarvestCrop(crop, player, index)
 end
 
 -- Plant a crop in the field.
-function Do_PlantCrop(bag)
+function Do_PlantCrop(bag, player)
+    local currentSeason = data().call('GetCurrentSeason')
+
+    if not bag.hasTag(currentSeason) then
+        broadcastToColor('You can only plant ' .. currentSeason .. ' crops!', player, 'Red')
+        return
+    end
+
     if not Locked_Do_PlantCrop then
         Locked_Do_PlantCrop = true
 
