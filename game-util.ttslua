@@ -1,0 +1,397 @@
+require('variables')
+require('global-functions')
+
+--!-----------------------------------------------------------------------------
+--! Game Utilities
+--!-----------------------------------------------------------------------------
+
+-- Change the game lighting to match the specified season.
+function SetSeasonLighting(season)
+    if data().call('GetGameOption', 'SeasonLighting') then
+        if season == 'Spring' then
+            Lighting.setAmbientSkyColor(RgbToColor(160, 117, 72))
+            Lighting.setAmbientEquatorColor(RgbToColor(52, 55, 154))
+        elseif season == 'Summer' then
+            Lighting.setAmbientSkyColor(RgbToColor(158, 121, 110))
+            Lighting.setAmbientEquatorColor(RgbToColor(104, 44, 72))
+        elseif season == 'Fall' then
+            Lighting.setAmbientSkyColor(RgbToColor(140, 99, 83))
+            Lighting.setAmbientEquatorColor(RgbToColor(118, 51, 44))
+        elseif season == 'Winter' then
+            Lighting.setAmbientSkyColor(RgbToColor(1, 54, 150))
+            Lighting.setAmbientEquatorColor(RgbToColor(5, 33, 137))
+        end
+
+        Lighting.light_intensity = 0.54
+        Lighting.ambient_type = 2
+        Lighting.apply()
+    end
+end
+
+-- Clear the game lighting.
+function ClearGameLighting()
+    Lighting.setAmbientSkyColor({ r = 0.5, g = 0.5, b = 0.5 })
+    Lighting.setAmbientEquatorColor({ r = 0.5, g = 0.5, b = 0.5 })
+    Lighting.light_intensity = 0.54
+    Lighting.ambient_type = 1
+    Lighting.apply()
+end
+
+--!-----------------------------------------------------------------------------
+--! General Utilities
+--!-----------------------------------------------------------------------------
+
+-- Get the specified deck.
+function GetDeck(params)
+    local DeckArea = getObjectFromGUID(SV_ID_Areas.Decks[params.category][params.name])
+
+    for _, obj in pairs(DeckArea.getObjects()) do
+        if obj.type == 'Deck' or obj.type == 'Card' then
+            return obj
+        end
+    end
+end
+
+-- Check if the required animal construction is purchased.
+function IsAnimalConstructionPurchased(ConstructionName)
+    local purchasedAnimalsTray = getObjectFromGUID(SV_ID_Areas.PurchasedAnimalsTray)
+    local isPurchased = false
+
+    for _, tile in pairs(purchasedAnimalsTray.getObjects()) do
+        if tile.getName() == ConstructionName then
+            isPurchased = true
+        end
+    end
+
+    return isPurchased
+end
+
+-- Get a button from the specified object.
+-- We are getting the first one because usually there is only one button.
+function GetButton(obj)
+    if obj.getButtons() then
+        return obj.getButtons()[1]
+    end
+end
+
+-- Disable a button on the specified object.
+function DisableButton(obj)
+    if obj.getButtons() then
+        obj.removeButton(0)
+    end
+end
+
+-- Check if the specified object has a button.
+function HasButton(obj)
+    return obj.getButtons() ~= nil
+end
+
+-- Get the list of objects in the specified area.
+function GetObjectsInArea(area)
+    return getObjectFromGUID(area).getObjects()
+end
+
+-- Get the list of resources in the specified area.
+function GetResourcesInArea(area)
+    local objects = GetObjectsInArea(area)
+    local resources = {}
+
+    for _, obj in pairs(objects) do
+        if obj.hasTag('Resource') then
+            table.insert(resources, obj)
+        end
+    end
+
+    return resources
+end
+
+-- Check if the specified object's face is up.
+function IsObjectFaceUp(obj)
+    return obj.getRotation().z < 170
+end
+
+-- Calculate the value of the specified resources.
+function CalculateResourcesValue(resources)
+    local value = 0
+    local invalidResources = {}
+
+    for _, resource in pairs(resources) do
+        local valueSide = util().call('IsObjectFaceUp', resource) and 'Front' or 'Back'
+        local isResourceValid = false
+
+        for i = 1, 7 do
+            if resource.hasTag('V_' .. valueSide .. '_' .. i) then
+                value = value + i
+                isResourceValid = true
+            end
+        end
+
+        if not isResourceValid then
+            table.insert(invalidResources, resource.getGUID())
+        end
+    end
+
+    return {
+        value = value,
+        invalidResources = invalidResources,
+    }
+end
+
+--!-----------------------------------------------------------------------------
+--! Reusable Button Creation Functions
+--! Used for buttons that can be disabled and re-enabled depending on a context.
+--!-----------------------------------------------------------------------------
+
+-- Create a button to purchase the animal.
+function CreateButton_BuyAnimal(obj)
+    if not util().call('HasButton', obj) then
+        obj.createButton({
+            click_function = 'Do_BuyAnimal',
+            function_owner = actions(),
+            position = { -0.63, 0.2, 0.67 },
+            scale = { 2, 2, 2 },
+            color = { 0, 0.5, 1, 0.68 },
+            tooltip = 'Single click to buy this animal'
+        })
+    end
+end
+
+-- Create a button to purchase the construction.
+function CreateButton_BuyConstruction(obj)
+    if not util().call('HasButton', obj) then
+        obj.createButton({
+            click_function = 'Do_BuyConstruction',
+            function_owner = actions(),
+            position = { -0.44, 0.2, 0.74 },
+            scale = { 2, 2, 2 },
+            color = { 0, 0.5, 1, 0.68 },
+            tooltip = 'Single click to buy this construction'
+        })
+    end
+end
+
+-- Create a button to select the starting tool.
+function CreateButton_SelectStartingTool(obj)
+    if not util().call('HasButton', obj) then
+        obj.createButton({
+            click_function = 'Do_SelectStartingTool',
+            function_owner = actions(),
+            label = 'Select this tool',
+            position = { 0, 0, -2.1 },
+            width = 900,
+            height = 200,
+            font_size = 100,
+        })
+    end
+end
+
+-- Create a button to take the item it's attached to.
+function CreateButton_TakeThis(obj)
+    if not util().call('HasButton', obj) then
+        obj.createButton({
+            click_function = 'Do_TakeThis',
+            function_owner = actions(),
+            position = { -0.7, 0.2, 0.7 },
+            scale = { 2, 2, 2 },
+            color = { 0, 0.5, 1, 0.68 },
+            tooltip = 'Take this resource'
+        })
+    end
+end
+
+--!-----------------------------------------------------------------------------
+--! Player Utilities
+--!-----------------------------------------------------------------------------
+
+-- Check if a player exists.
+function PlayerExists(player)
+    return IsTableValue({ 'Yellow', 'Red', 'Blue', 'Green' }, player)
+end
+
+-- Check if a player has selected their starting tool.
+function IsStartingToolSelected(player)
+    local StartingToolDeckArea = getObjectFromGUID(SV_ID_Areas.PlayerBoards.StartingTool[player])
+    local StartingToolAlreadySelected = false
+
+    if #StartingToolDeckArea.getObjects() > 0 then
+        for _, obj in pairs(StartingToolDeckArea.getObjects()) do
+            if obj.hasTag('Player Tool') then
+                StartingToolAlreadySelected = true
+            end
+        end
+    end
+
+    return StartingToolAlreadySelected
+end
+
+-- Get the list of active players.
+function GetSeatedPlayers()
+    local activePlayers = {}
+
+    for _, player in pairs(SV_PlayerColors) do
+        if Player[player].seated then
+            table.insert(activePlayers, player)
+        end
+    end
+
+    return activePlayers
+end
+
+-- Get all player boards.
+function GetPlayerBoards()
+    return {
+        Yellow = getObjectFromGUID(SV_ID_GameObjects.PlayerBoards.Board.Yellow),
+        Red = getObjectFromGUID(SV_ID_GameObjects.PlayerBoards.Board.Red),
+        Blue = getObjectFromGUID(SV_ID_GameObjects.PlayerBoards.Board.Blue),
+        Green = getObjectFromGUID(SV_ID_GameObjects.PlayerBoards.Board.Green),
+    }
+end
+
+-- Get a player's pawn.
+function GetPlayerPawn(player)
+    return getObjectFromGUID(SV_ID_GameObjects.PlayerPawns[player])
+end
+
+-- Get a player's board.
+function GetPlayerBoard(player)
+    return getObjectFromGUID(SV_ID_GameObjects.PlayerBoards.Board[player])
+end
+
+-- Get the player's inventory.
+function GetPlayerInventory(player)
+    return getObjectFromGUID(SV_ID_Areas.PlayerBoards.Inventory[player]).getObjects()
+end
+
+-- Get the player's starting tool.
+function GetPlayerStartingTool(player)
+    local startingToolDeckArea = getObjectFromGUID(SV_ID_Areas.PlayerBoards.StartingTool[player])
+    local startingTool = nil
+
+    if #startingToolDeckArea.getObjects() > 0 then
+        for _, obj in pairs(startingToolDeckArea.getObjects()) do
+            if obj.hasTag('Player Tool') then
+                startingTool = obj
+            end
+        end
+    end
+
+    if startingTool then
+        local startingToolKey
+
+        for key, _ in pairs(SV_PlayerTools) do
+            if startingTool.hasTag(key) then
+                startingToolKey = key
+            end
+        end
+
+        return {
+            deck = startingTool,
+            key = startingToolKey,
+        }
+    end
+
+    return nil
+end
+
+-- Move a player's pawn to the farm.
+function MovePlayerToFarm(player)
+    local pawn = util().call('GetPlayerPawn', player)
+    pawn.setPositionSmooth(SV_Coords.PlayerPawnsInFarm[player], false)
+    pawn.highlightOn(player, 4)
+    broadcastToAll(pawn.getName() .. ' has moved into the farm!', player)
+end
+
+-- Move the starting player token to the starting player's board.
+function MoveStartingPlayerToken()
+    local startingPlayerToken = getObjectFromGUID(SV_ID_GameObjects.StartingPlayerToken)
+    local startingPlayer = data().call('GetStartingPlayer')
+
+    if startingPlayer then
+        startingPlayerToken.setPositionSmooth(SV_Coords.StartingPlayerTokens[startingPlayer], false)
+    end
+end
+
+-- Get the color associated with the specified profession.
+function GetProfessionColor(profession)
+    return SV_ProfessionColors[profession]
+end
+
+-- Get the profession associated with the specified color.
+function GetColorProfession(color)
+    for profession, professionColor in pairs(SV_ProfessionColors) do
+        if professionColor == color then
+            return profession
+        end
+    end
+end
+
+-- Ping an object for a player.
+function PingObject(params)
+    if util().call('PlayerExists', params.player) and Player[params.player].seated and params.object ~= nil then
+        Player[params.player].pingTable(params.object.getPosition())
+    end
+end
+
+-- Ping a position for a player.
+function PingPosition(params)
+    if util().call('PlayerExists', params.player) and Player[params.player].seated then
+        Player[params.player].pingTable(params.position)
+    end
+end
+
+-- Highlight an object for a player.
+function HighlightObject(params)
+    duration = duration or 2
+
+    if util().call('PlayerExists', params.player) and Player[params.player].seated and params.object ~= nil then
+        params.object.highlightOn(params.player, duration)
+    end
+end
+
+-- Discards all resources in the discard pile.
+function Process_DiscardPile(player)
+    local discardTray = getObjectFromGUID(SV_ID_GameObjects.PlayerBoards.DiscardPile[player])
+
+    -- Get the resources in the discard pile.
+    local resources = util().call('GetResourcesInArea', SV_ID_Areas.PlayerBoards.DiscardPile[player])
+
+    if #resources > 0 then
+        local buttonLabel = 'Discard (' .. #resources .. ')'
+
+        -- There are objects in the discard pile. Create or update the button.
+        if discardTray.getButtons() then
+            -- The button already exists. Update it.
+            discardTray.editButton({
+                index = 0,
+                label = buttonLabel,
+            })
+        else
+            local buttonXOffset
+
+            if player == 'Green' or player == 'Yellow' then
+                buttonXOffset = -2.4
+            else
+                buttonXOffset = 2.4
+            end
+
+            -- The button does not exist. Create it.
+            discardTray.createButton({
+                click_function = 'Do_DiscardPile',
+                function_owner = actions(),
+                label = buttonLabel,
+                position = { buttonXOffset, 0.05, 0 },
+                color = { 1, 0, 0, 0.8 },
+                font_color = { 1, 1, 1, 1 },
+                font_size = 150,
+                width = 1000,
+                height = 270,
+            })
+        end
+    else
+        -- There are no objects in the discard pile.
+        if discardTray.getButtons() then
+            -- The button exists. Remove it.
+            util().call('DisableButton', discardTray)
+        end
+    end
+end

@@ -1,5 +1,5 @@
-require('util/variables')
-require('util/functions')
+require('variables')
+require('global-functions')
 
 -- Purchase an animal from the shop and place it on the purchased animals tray.
 function Do_BuyAnimal(tile)
@@ -9,7 +9,7 @@ function Do_BuyAnimal(tile)
         local animalName = tile.getName()
         local requiredConstruction = SV_Config.AnimalConstructions[animalName]
 
-        if IsAnimalConstructionPurchased(requiredConstruction) then
+        if util().call('IsAnimalConstructionPurchased', requiredConstruction) then
             local newTilePosition
 
             -- If the animal is a chicken or cow, we need to check how many of them are already purchased.
@@ -17,7 +17,7 @@ function Do_BuyAnimal(tile)
             if animalName == 'Chicken' or animalName == 'Cow' then
                 local animalsCount = 0
 
-                for _, ownedAnimal in pairs(GetObjectsInArea(SV_ID_Areas.PurchasedAnimalsTray)) do
+                for _, ownedAnimal in pairs(util().call('GetObjectsInArea', SV_ID_Areas.PurchasedAnimalsTray)) do
                     if ownedAnimal.getName() == animalName then
                         animalsCount = animalsCount + 1
                     end
@@ -61,7 +61,7 @@ function Do_BuyConstruction(tile)
             -- Otherwise, we can just use the construction's name to get its position.
             local constructionsCount = 0
 
-            for _, const in pairs(GetObjectsInArea(SV_ID_Areas.PurchasedConstructionsTray)) do
+            for _, const in pairs(util().call('GetObjectsInArea', SV_ID_Areas.PurchasedConstructionsTray)) do
                 if const.hasTag('Construction') then
                     constructionsCount = constructionsCount + 1
                 end
@@ -82,17 +82,56 @@ function Do_BuyConstruction(tile)
     end
 end
 
+-- Discard resources from the player's inventory.
+function Do_DiscardPile(discardPile, player)
+    local discardPilePlayer = GetTableKey(SV_ID_GameObjects.PlayerBoards.DiscardPile, discardPile.getGUID())
+
+    if discardPilePlayer ~= player then
+        broadcastToColor('You cannot discard from another player\'s discard pile!', player, 'Red')
+        return
+    end
+
+    -- Get the resources currently in the discard pile.
+    local resources = util().call('GetResourcesInArea', SV_ID_Areas.PlayerBoards.DiscardPile[player])
+
+    if not resources then
+        broadcastToColor('You don\'t have any resources to discard!', player, 'Red')
+        return
+    end
+
+    -- Confirm that the player wants to discard the resources.
+    Player[player].showConfirmDialog('Are you sure you want to discard these resources?', function()
+        -- Get the base position to run the animation from.
+        local basePosition = resources[1].getPosition()
+
+        for i, resource in ipairs(resources) do
+            Wait.time(function()
+                resource.setPositionSmooth(AddVector(basePosition, { 0, -10, 0 }), false)
+
+                Wait.time(function()
+                    if resource.hasTag('Museum Item') then
+                        -- Museum items are not discarded, but rather moved back to the supply bag.
+                        getObjectFromGUID(SV_ID_GameObjects.SupplyBags.ArtifactsAndMinerals).putObject(resource)
+                    else
+                        destroyObject(resource)
+                    end
+                end, 0.5)
+            end, (i - 1) * 0.1)
+        end
+    end)
+end
+
 -- Harvest a crop and put it in the player's inventory.
 function Do_HarvestCrop(crop, player, index)
     local targetPlayer
 
-    if PlayerExists(player) then
+    if util().call('PlayerExists', player) then
         targetPlayer = player
     else
         broadcastToColor("You don't have an inventory! Select a profession before playing", player, 'Red')
         broadcastToAll('Moving harvested crop to the Starting Player', 'Yellow')
 
-        targetPlayer = GetStartingPlayer()
+        targetPlayer = data().call('GetStartingPlayer')
     end
 
     -- Bail if we can't find a player with an inventory.
@@ -102,8 +141,8 @@ function Do_HarvestCrop(crop, player, index)
     end
 
     -- Move the crop to the player's inventory.
-    local tilePosition = AddVec(crop.getPosition(), { 0, 0.5, 0 })
-    tilePosition = AddVec(GetPlayerDiscardPile(player).getPosition(), { 0, tilePosition[2], -4 })
+    local tilePosition = AddVector(crop.getPosition(), { 0, 0.5, 0 })
+    tilePosition = AddVector(util().call('GetPlayerBoard', player).getPosition(), { 0, tilePosition[2], 0 })
     crop.setPositionSmooth(tilePosition, false)
 
     Wait.time(function()
@@ -147,7 +186,7 @@ function Do_ReplaceForageables(season)
         Locked_Do_ReplaceForageables = true
 
         -- Remove existing tiles (destroys tiles).
-        local existingForageables = GetObjectsInArea(SV_ID_Areas.BoardForageables)
+        local existingForageables = util().call('GetObjectsInArea', SV_ID_Areas.BoardForageables)
 
         if #existingForageables > 0 then
             for _, tile in ipairs(existingForageables) do
@@ -178,7 +217,7 @@ function Do_ReplaceForageables(season)
                         rotation = { 0, 180, 180 },
                     })
 
-                    CreateButton_TakeThis(tile)
+                    util().call('CreateButton_TakeThis', tile)
                 end, ((x - 1) * 0.1) + 0.5)
             end
 
@@ -189,7 +228,7 @@ function Do_ReplaceForageables(season)
                         rotation = { 0, 180, 180 }
                     })
 
-                    CreateButton_TakeThis(tile)
+                    util().call('CreateButton_TakeThis', tile)
                 end, ((x - 1) * 0.1) + 1.5)
             end
 
@@ -220,7 +259,7 @@ function Do_SelectProfession(board, player)
     end
 
     -- Get the profession color.
-    local professionColor = GetProfessionColor(profession)
+    local professionColor = util().call('GetProfessionColor', profession)
 
     if professionColor == player then
         -- The player already chose this profession.
@@ -239,20 +278,23 @@ function Do_SelectProfession(board, player)
                 Player[player].changeColor(professionColor)
 
                 -- Set the player's name.
-                GetPlayerPawn(professionColor).setName(name)
+                util().call('GetPlayerPawn', professionColor).setName(name)
                 broadcastToAll(name .. ' the ' .. profession .. ' has moved into the farm!', professionColor)
 
                 Wait.time(function()
-                    -- Reset the previous pawn's name.
                     local previousColor = player
                     player = professionColor
 
-                    if IsTableValue(SV_PlayerColors, previousColor) and not Player[previousColor].seated then
-                        GetPlayerPawn(previousColor).setName(GetColorProfession(previousColor))
+                    -- Reset the previous player.
+                    if not Player[previousColor].seated and util().call('PlayerExists', previousColor) then
+                        -- Reset the previous player's pawn.
+                        local previousPawn = util().call('GetPlayerPawn', previousColor)
+                        previousPawn.setName(util().call('GetColorProfession', previousColor))
+                        previousPawn.setPositionSmooth(SV_Coords.PlayerPawnsInBoard[previousColor], false)
 
                         -- Move the selected starting tool back to the tray.
-                        if IsStartingToolSelected(previousColor) then
-                            local previousTool = GetPlayerStartingTool(previousColor)
+                        if util().call('IsStartingToolSelected', previousColor) then
+                            local previousTool = util().call('GetPlayerStartingTool', previousColor)
 
                             if previousTool then
                                 previousTool.deck.setPositionSmooth(getObjectFromGUID(SV_ID_Areas.StartingToolSelection[previousTool.key]).getPosition(), false)
@@ -260,8 +302,21 @@ function Do_SelectProfession(board, player)
                         end
                     end
 
+                    -- Set the starting player if it hasn't been set yet.
+                    if not data().call('GetStartingPlayer') then
+                        data().call('SetStartingPlayer')
+                    end
+
+                    if data().call('GetGameState') == 'Ongoing' then
+                        -- Move the player's pawn to the farm if the game has already started.
+                        util().call('MovePlayerToFarm', player)
+
+                        -- Move the starting player token if the game has already started.
+                        util().call('MoveStartingPlayerToken')
+                    end
+
                     -- Check if the player has already selected a starting tool.
-                    if not IsStartingToolSelected(player) then
+                    if not util().call('IsStartingToolSelected', player) then
                         broadcastToColor('Now select your starting tool', player, 'White')
 
                         Player[player].lookAt({
@@ -279,15 +334,15 @@ end
 
 -- Select a starting tool.
 function Do_SelectStartingTool(deck, player)
-    if PlayerExists(player) then
-        if IsStartingToolSelected(player) then
+    if util().call('PlayerExists', player) then
+        if util().call('IsStartingToolSelected', player) then
             broadcastToColor('You have already selected your starting tool!', player, 'Red')
         else
             deck.setPositionSmooth(SV_Coords.PlayerStartingTools[player])
             deck.removeButton(0)
 
             Player[player].lookAt({
-                position = GetPlayerBoard(player).getPosition(),
+                position = util().call('GetPlayerBoard', player).getPosition(),
                 pitch = 180,
                 yaw = 0,
                 distance = 25,
@@ -312,26 +367,30 @@ function Do_SetCurrentSeason(season)
     if not Locked_Do_SetCurrentSeason then
         Locked_Do_SetCurrentSeason = true
 
-        SV_CurrentSeason = season
+        -- Set the current season.
+        data().call('SetCurrentSeason', season)
 
         -- Replace forageables.
         Do_ReplaceForageables(season)
 
         -- Change the lighting.
-        SetSeasonLighting(season)
+        util().call('SetSeasonLighting', season)
 
         -- Play music.
-        local Jukebox = getObjectFromGUID(SV_ID_GameObjects.Jukebox)
-        Jukebox.call('playCautiously', season)
+        if data().call('GetGameOption', 'MusicPlayer') then
+            local Jukebox = getObjectFromGUID(SV_ID_GameObjects.Jukebox)
+            Jukebox.call('playCautiously', season)
+        end
 
         -- Set weather.
-        -- TODO: Check error when changing weather.
-        local weatherBox = getObjectFromGUID(SV_ID_GameObjects.WeatherController)
+        if data().call('GetGameOption', 'WeatherEffects') then
+            local weatherBox = getObjectFromGUID(SV_ID_GameObjects.WeatherController)
 
-        if season == 'Winter' then
-            weatherBox.call('ChangeWeather', 'Snowy')
-        else
-            weatherBox.call('ChangeWeather', 'Clear')
+            if season == 'Winter' then
+                weatherBox.call('ChangeWeather', 'Snowy')
+            else
+                weatherBox.call('ChangeWeather', 'Clear')
+            end
         end
 
         -- Broadcast a message to all players.
@@ -359,36 +418,59 @@ end
 function Do_SpawnGold(obj)
     if not Locked_Do_SpawnGold then
         Locked_Do_SpawnGold = true
-
         local goldValue = obj.getName()
-        local goldBag = getObjectFromGUID(SV_ID_GameObjects.BankBags.Gold)
+        Do_SpawnGoldValue(tonumber(goldValue))
+    end
+end
 
-        for x = 1, tonumber(goldValue) do
-            local xPos
+-- Spawn the specified number of gold pieces from the bank.
+function Do_SpawnGoldValue(value)
+    local goldBag = getObjectFromGUID(SV_ID_GameObjects.BankBags.Gold)
 
-            if x == 1 or x == 6 then
-                xPos = 0
-            elseif x == 2 or x == 7 then
-                xPos = -1.25
-            elseif x == 3 or x == 8 then
-                xPos = 1.25
-            elseif x == 4 or x == 9 then
-                xPos = -2.5
-            elseif x == 5 or x == 10 then
-                xPos = 2.5
-            end
+    local i = 1
+    local x = 1
+    local offset = 0
 
-            Wait.time(function()
-                goldBag.takeObject({
-                    position = { -2.51 + xPos, ((x - 1) * 0.5) + 8, -30.34 },
-                })
-            end, (x - 1) * 0.05)
+    while value > 0 do
+        local xPos
+
+        if i == 1 or i == 6 then
+            xPos = 0
+        elseif i == 2 or i == 7 then
+            xPos = -1.25
+        elseif i == 3 or i == 8 then
+            xPos = 1.25
+        elseif i == 4 or i == 9 then
+            xPos = -2.5
+        elseif i == 5 or i == 10 then
+            xPos = 2.5
         end
 
+        local y = offset
+
         Wait.time(function()
-            Locked_Do_SpawnGold = false
-        end, 0.5)
+            goldBag.takeObject({
+                position = { -2.51 + xPos, 4 + y, -30.34 },
+            })
+        end, (x - 1) * 0.05)
+
+        value = value - 1
+        i = i + 1
+        x = x + 1
+
+        if i > 10 then
+            i = 1
+        end
+
+        if i == 6 or i == 1 then
+        end
+
+        offset = offset + 0.1
     end
+
+    Wait.time(function()
+        Locked_Do_SpawnGold = false
+    end, 0.5)
 end
 
 -- Spawn a heart from the bank.
@@ -410,43 +492,42 @@ end
 
 -- Take the specified resource and put it in the player's inventory.
 function Do_TakeResource(params)
-    if PlayerExists(params.player) then
+    if util().call('PlayerExists', params.player) then
         Wait.time(function()
             local takenObj
 
             -- Decide where to put the resource.
-            local inventoryItems = GetPlayerInventory(params.player)
+            local inventoryItems = util().call('GetPlayerInventory', params.player)
 
             if #inventoryItems + 1 > 6 then
+                -- TODO: Stop sending the resource to the discard pile.
                 -- Goes to the discard pile.
-                local discardPilePosition = GetPlayerDiscardPile(params.player).getPosition()
-
                 if params.bag then
                     takenObj = params.bag.takeObject({
-                        position = AddVec(discardPilePosition, { 0, 10, 0 }),
+                        position = AddVector(params.bag.getPosition(), { 0, 10, 0 }),
                         rotation = { 0, 180, 0 }
                     })
                 elseif params.resource then
                     takenObj = params.resource
-                    params.resource.setPositionSmooth(AddVec(discardPilePosition, { 0, 10, 0 }), false)
+                    params.resource.setPositionSmooth(AddVector(params.resource.getPosition(), { 0, 1, 0 }), false)
                 end
             else
                 -- Goes to the player inventory.
-                local playerBoardPosition = GetPlayerBoard(params.player).getPosition()
+                local playerBoardPosition = util().call('GetPlayerBoard', params.player).getPosition()
 
                 -- Reorganize the player inventory.
                 for x, item in ipairs(inventoryItems) do
-                    item.setPositionSmooth(AddVec(playerBoardPosition, SV_Coords.PlayerBoardInventoryOffsets[x]), false)
+                    item.setPositionSmooth(AddVector(playerBoardPosition, SV_Coords.PlayerBoardInventoryOffsets[x]), false)
                 end
 
                 if params.bag then
                     takenObj = params.bag.takeObject({
-                        position = AddVec(playerBoardPosition, SV_Coords.PlayerBoardInventoryOffsets[#inventoryItems + 1]),
+                        position = AddVector(playerBoardPosition, SV_Coords.PlayerBoardInventoryOffsets[#inventoryItems + 1]),
                         rotation = { 0, 180, 0 }
                     })
                 elseif params.resource then
                     takenObj = params.resource
-                    params.resource.setPositionSmooth(AddVec(playerBoardPosition, SV_Coords.PlayerBoardInventoryOffsets[#inventoryItems + 1]), false)
+                    params.resource.setPositionSmooth(AddVector(playerBoardPosition, SV_Coords.PlayerBoardInventoryOffsets[#inventoryItems + 1]), false)
                 end
             end
 
@@ -471,7 +552,7 @@ function Do_TakeThis(obj, player)
     })
 
     -- Remove the button.
-    DisableButton(obj)
+    util().call('DisableButton', obj)
 end
 
 -- Take the specified resource from the bag and put it in the player's inventory.
@@ -498,15 +579,24 @@ function Do_WaterCrops(_, player)
         for x = 1, 5 do
             Wait.time(function()
                 local y = 6 - x
-                local plantedCrops = GetObjectsInArea(SV_ID_Areas.FarmFields[y])
+                local plantedCrops = util().call('GetObjectsInArea', SV_ID_Areas.FarmFields[y])
 
                 if #plantedCrops ~= 0 then
                     for z, tile in ipairs(plantedCrops) do
                         if y == 5 then
-                            Do_HarvestCrop(tile, player, z)
+                            if data().call('GetGameOption', 'AutoHarvest') then
+                                Do_HarvestCrop(tile, player, z)
+                            else
+                                -- Move the crop to the side.
+                                tile.setPositionSmooth(SV_Coords.HarvestedCrop, false)
+
+                                Wait.time(function()
+                                    util().call('PingObject', { player = player, object = tile })
+                                end, 1.5)
+                            end
                         else
-                            local tilePosition = AddVec(tile.getPosition(), { 0, 0.5, 0 })
-                            tile.setPositionSmooth(AddVec(SV_Coords.FarmFields[x - 1], { 0, tilePosition[2] - 4, 0 }), false, true)
+                            local tilePosition = AddVector(tile.getPosition(), { 0, 0.5, 0 })
+                            tile.setPositionSmooth(AddVector(SV_Coords.FarmFields[x - 1], { 0, tilePosition[2] - 4, 0 }), false, true)
                         end
                     end
                 end

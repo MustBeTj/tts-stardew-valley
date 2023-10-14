@@ -1,5 +1,5 @@
-require('util/variables')
-require('util/functions')
+require('variables')
+require('global-functions')
 
 -- Set the initial UI state.
 function onLoad()
@@ -23,7 +23,7 @@ function TogglePayButton(state)
             })
         end
     else
-        DisableButton(self)
+        util().call('DisableButton', self)
     end
 end
 
@@ -32,7 +32,7 @@ function ProcessPayment()
     -- Used to create a delay between each object destruction.
     local index = 0
 
-    for _, obj in pairs(GetObjectsInArea(SV_ID_Areas.BankPayments)) do
+    for _, obj in pairs(util().call('GetObjectsInArea', SV_ID_Areas.BankPayments)) do
         if obj.hasTag('Heart') or obj.hasTag('Gold') then
             index = index + 1
             Wait.time(function()
@@ -50,7 +50,7 @@ function RecountBankBalance()
     local goldValue = 0
     local heartsValue = 0
 
-    for _, obj in pairs(GetObjectsInArea(SV_ID_Areas.BankBalance)) do
+    for _, obj in pairs(util().call('GetObjectsInArea', SV_ID_Areas.BankBalance)) do
         if obj.hasTag('Gold') then
             goldValue = goldValue + 1
         end
@@ -68,7 +68,7 @@ function RecountPaymentAmount()
     local goldValue = 0
     local heartsValue = 0
 
-    for _, obj in pairs(GetObjectsInArea(SV_ID_Areas.BankPayments)) do
+    for _, obj in pairs(util().call('GetObjectsInArea', SV_ID_Areas.BankPayments)) do
         if obj.hasTag('Gold') then
             goldValue = goldValue + 1
         end

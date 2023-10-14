@@ -1,6 +1,5 @@
-require('util/variables')
-require('util/actions')
-require('util/functions')
+require('variables')
+require('global-functions')
 
 function onLoad(_)
     self.createButton({
@@ -45,17 +44,17 @@ function onLoad(_)
 end
 
 function PlaceSpringForageables()
-    Do_SetCurrentSeason('Spring')
+    actions().call('Do_SetCurrentSeason', 'Spring')
 end
 
 function PlaceSummerForageables()
-    Do_SetCurrentSeason('Summer')
+    actions().call('Do_SetCurrentSeason', 'Summer')
 end
 
 function PlaceFallForageables()
-    Do_SetCurrentSeason('Fall')
+    actions().call('Do_SetCurrentSeason', 'Fall')
 end
 
 function PlaceWinterForageables()
-    Do_SetCurrentSeason('Winter')
+    actions().call('Do_SetCurrentSeason', 'Winter')
 end

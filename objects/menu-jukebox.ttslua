@@ -2,214 +2,231 @@
 -- TTS Mod and Scripting by Kolvarg
 
 function onLoad()
-  playMenu()
-  local hiddenY = 0.1
-  self.addContextMenuItem("Menu", playMenu)
-  self.addContextMenuItem("Spring", playSpring)
-  self.addContextMenuItem("Summer", playSummer)
-  self.addContextMenuItem("Fall", playFall)
-  self.addContextMenuItem("Winter", playWinter)
-  self.addContextMenuItem("Previous Track", previous)
-  self.addContextMenuItem("Play / Pause", stop)
-  self.addContextMenuItem("Next Track", next)
-  self.createButton({
-    click_function = "playSpring", function_owner = self,
-    label =  "Spring", tooltip = "Spring",
-    position = {0,hiddenY,-0.4}, width = 450, height = 50, font_size = 100
-  })
-  self.createButton({
-    click_function = "playSummer", function_owner = self,
-    label =  "Summer", tooltip = "Summer",
-    position = {0,hiddenY,-0.14}, width = 450, height = 50, font_size = 100
-  })
-  self.createButton({
-    click_function = "playFall", function_owner = self,
-    label =  "Fall", tooltip = "Fall",
-    position = {0,hiddenY,0.12}, width = 450, height = 50, font_size = 100
-  })
-  self.createButton({
-    click_function = "playWinter", function_owner = self,
-    label =  "Winter", tooltip = "Winter",
-    position = {0,hiddenY,0.36}, width = 450, height = 50, font_size = 100
-  })
-  self.createButton({
-    click_function = "previous", function_owner = self,
-    label =  "<", tooltip = "Previous Track",
-    position = {-0.28,hiddenY,0.63}, width = 120, height = 120, font_size = 100
-  })
-  self.createButton({
-    click_function = "stop", function_owner = self,
-    label =  "P", tooltip = "Play / Pause",
-    position = {0,hiddenY,0.63}, width = 120, height = 120, font_size = 100
-  })
-  self.createButton({
-    click_function = "next", function_owner = self,
-    label =  ">", tooltip = "Next Track",
-    position = {0.28,hiddenY,0.63}, width = 120, height = 120, font_size = 100
-  })
+    local hiddenY = 0.1
+    self.addContextMenuItem("Menu", playMenu)
+    self.addContextMenuItem("Spring", playSpring)
+    self.addContextMenuItem("Summer", playSummer)
+    self.addContextMenuItem("Fall", playFall)
+    self.addContextMenuItem("Winter", playWinter)
+    self.addContextMenuItem("Previous Track", previous)
+    self.addContextMenuItem("Play / Pause", stop)
+    self.addContextMenuItem("Next Track", next)
+    self.createButton({
+        click_function = "playSpring", function_owner = self,
+        label = "Spring", tooltip = "Spring",
+        position = { 0, hiddenY, -0.4 }, width = 450, height = 50, font_size = 100
+    })
+    self.createButton({
+        click_function = "playSummer", function_owner = self,
+        label = "Summer", tooltip = "Summer",
+        position = { 0, hiddenY, -0.14 }, width = 450, height = 50, font_size = 100
+    })
+    self.createButton({
+        click_function = "playFall", function_owner = self,
+        label = "Fall", tooltip = "Fall",
+        position = { 0, hiddenY, 0.12 }, width = 450, height = 50, font_size = 100
+    })
+    self.createButton({
+        click_function = "playWinter", function_owner = self,
+        label = "Winter", tooltip = "Winter",
+        position = { 0, hiddenY, 0.36 }, width = 450, height = 50, font_size = 100
+    })
+    self.createButton({
+        click_function = "previous", function_owner = self,
+        label = "<", tooltip = "Previous Track",
+        position = { -0.28, hiddenY, 0.63 }, width = 120, height = 120, font_size = 100
+    })
+    self.createButton({
+        click_function = "stop", function_owner = self,
+        label = "P", tooltip = "Play / Pause",
+        position = { 0, hiddenY, 0.63 }, width = 120, height = 120, font_size = 100
+    })
+    self.createButton({
+        click_function = "next", function_owner = self,
+        label = ">", tooltip = "Next Track",
+        position = { 0.28, hiddenY, 0.63 }, width = 120, height = 120, font_size = 100
+    })
 end
 
 function playCautiously(season)
-  if Playing then
-    if season == 'Spring' then
-      playSpring()
-    elseif season == 'Summer' then
-      playSummer()
-    elseif season == 'Fall' then
-      playFall()
-    elseif season == 'Winter' then
-      playWinter()
+    if Playing then
+        if season == 'Spring' then
+            playSpring()
+        elseif season == 'Summer' then
+            playSummer()
+        elseif season == 'Fall' then
+            playFall()
+        elseif season == 'Winter' then
+            playWinter()
+        end
     end
-  end
 end
 
 function playMenu()
-  play({
-    {
-      title = "Stardew Valley Overture",
-      url = "http://cloud-3.steamusercontent.com/ugc/1691648084345639331/B9591747654EF8D35EF76BB1D7387D4659073457/"
-    },
-    {
-      title = "Cloud Country",
-      url = "http://cloud-3.steamusercontent.com/ugc/1691648084348595037/B3D29B19646968F7A17D1D76F2A6AAAF4962C187/"
-    }
-  })
+    play({
+        {
+            title = "Stardew Valley Overture",
+            url = "http://cloud-3.steamusercontent.com/ugc/1691648084345639331/B9591747654EF8D35EF76BB1D7387D4659073457/"
+        },
+        {
+            title = "Cloud Country",
+            url = "http://cloud-3.steamusercontent.com/ugc/1691648084348595037/B3D29B19646968F7A17D1D76F2A6AAAF4962C187/"
+        }
+    })
 end
 
 function playSpring()
-  play({
-    {
-      title = "It's A Big World Outside",
-      url = "http://cloud-3.steamusercontent.com/ugc/1691648084345639604/8149F9A5107675BEF12415F6DC385B0D996442EB/"
-    },
-    {
-      title = "The Valley Comes Alive",
-      url = "http://cloud-3.steamusercontent.com/ugc/1691648084345639919/6601AADFFFA3F026B5086959C8F1C2B117E9274B/"
-    },
-    {
-      title = "Wild Horseradish Jam",
-      url = "http://cloud-3.steamusercontent.com/ugc/1691648084345640204/3D8D6595C8F4E18D209E480DD7377372BCD01F50/"
-    },
-    {
-      title = "Distant Banjo",
-      url = "http://cloud-3.steamusercontent.com/ugc/1691648084348584562/8A08788A9DE6161C2AC2B29902DEA24801C2297B/"
-    }
-  })
+    play({
+        {
+            title = "It's A Big World Outside",
+            url = "http://cloud-3.steamusercontent.com/ugc/1691648084345639604/8149F9A5107675BEF12415F6DC385B0D996442EB/"
+        },
+        {
+            title = "The Valley Comes Alive",
+            url = "http://cloud-3.steamusercontent.com/ugc/1691648084345639919/6601AADFFFA3F026B5086959C8F1C2B117E9274B/"
+        },
+        {
+            title = "Wild Horseradish Jam",
+            url = "http://cloud-3.steamusercontent.com/ugc/1691648084345640204/3D8D6595C8F4E18D209E480DD7377372BCD01F50/"
+        },
+        {
+            title = "Distant Banjo",
+            url = "http://cloud-3.steamusercontent.com/ugc/1691648084348584562/8A08788A9DE6161C2AC2B29902DEA24801C2297B/"
+        }
+    })
 end
 
 function playSummer()
-  play({
-    {
-      title = "Nature's Crescendo",
-      url = "http://cloud-3.steamusercontent.com/ugc/1691648084345640464/EA848A06F8804DE02B761FC6E75E6BB0D289AB07/"
-    },
-    {
-      title = "The Sun Can Bend An Orange Sky",
-      url = "http://cloud-3.steamusercontent.com/ugc/1691648084345640728/A959EB9785E7EE9C19B15292C71F0C4B13A96C86/"
-    },
-    {
-      title = "Tropicala",
-      url = "http://cloud-3.steamusercontent.com/ugc/1691648084345640961/AB1F6894906966976ADC8B7412CB0AD46474ECC8/"
-    },
-    {
-      title = "Luau Festival",
-      url = "http://cloud-3.steamusercontent.com/ugc/1691648084348584736/F7088E8190805A4C2012F00DD0D7F45D79DD4865/"
-    }
-  })
+    play({
+        {
+            title = "Nature's Crescendo",
+            url = "http://cloud-3.steamusercontent.com/ugc/1691648084345640464/EA848A06F8804DE02B761FC6E75E6BB0D289AB07/"
+        },
+        {
+            title = "The Sun Can Bend An Orange Sky",
+            url = "http://cloud-3.steamusercontent.com/ugc/1691648084345640728/A959EB9785E7EE9C19B15292C71F0C4B13A96C86/"
+        },
+        {
+            title = "Tropicala",
+            url = "http://cloud-3.steamusercontent.com/ugc/1691648084345640961/AB1F6894906966976ADC8B7412CB0AD46474ECC8/"
+        },
+        {
+            title = "Luau Festival",
+            url = "http://cloud-3.steamusercontent.com/ugc/1691648084348584736/F7088E8190805A4C2012F00DD0D7F45D79DD4865/"
+        }
+    })
 end
 
 function playFall()
-  play({
-    {
-      title = "The Smell Of Mushroom",
-      url = "http://cloud-3.steamusercontent.com/ugc/1691648084345641190/48CF057A7C80D043EE891855131599EC5299B14F/"
-    },
-    {
-      title = "Ghost Synth",
-      url = "http://cloud-3.steamusercontent.com/ugc/1691648084345641381/BBBC414909DE88CDEF16C4FC0BCD32A07FE24B6C/"
-    },
-    {
-      title = "Raven's Descent",
-      url = "http://cloud-3.steamusercontent.com/ugc/1691648084345641601/D624A4869F008B494EEA845B2679E00AE5F1103E/"
-    },
-    {
-      title = "Stardew Valley Fair Theme",
-      url = "http://cloud-3.steamusercontent.com/ugc/1691648084348584864/3B05F947E3A95A31147110F558F80FA1D57D0165/"
-    }
-  })
+    play({
+        {
+            title = "The Smell Of Mushroom",
+            url = "http://cloud-3.steamusercontent.com/ugc/1691648084345641190/48CF057A7C80D043EE891855131599EC5299B14F/"
+        },
+        {
+            title = "Ghost Synth",
+            url = "http://cloud-3.steamusercontent.com/ugc/1691648084345641381/BBBC414909DE88CDEF16C4FC0BCD32A07FE24B6C/"
+        },
+        {
+            title = "Raven's Descent",
+            url = "http://cloud-3.steamusercontent.com/ugc/1691648084345641601/D624A4869F008B494EEA845B2679E00AE5F1103E/"
+        },
+        {
+            title = "Stardew Valley Fair Theme",
+            url = "http://cloud-3.steamusercontent.com/ugc/1691648084348584864/3B05F947E3A95A31147110F558F80FA1D57D0165/"
+        }
+    })
 end
 
 function playWinter()
-  play({
-    {
-      title = "Nocturne Of Ice",
-      url = "http://cloud-3.steamusercontent.com/ugc/1691648084345641827/91A1FED80C5405FBFDECB7691DEEC2A99C888691/"
-    },
-    {
-      title = "The Wind Can Be Still",
-      url = "http://cloud-3.steamusercontent.com/ugc/1691648084345642055/8672CE8DB3570EE1135699C85AEA2C9C9A1B1EB3/"
-    },
-    {
-      title = "Ancient",
-      url = "http://cloud-3.steamusercontent.com/ugc/1691648084345642290/A0748EFB3BBD7BF439CCAD4097BF218BD70E4F68/"
-    },
-    {
-      title = "A Golden Star Is Born",
-      url = "http://cloud-3.steamusercontent.com/ugc/1691648084348585015/E63E73FC7F461E35BB0ED3006187D2C02D50D559/"
-    }
-  })
+    play({
+        {
+            title = "Nocturne Of Ice",
+            url = "http://cloud-3.steamusercontent.com/ugc/1691648084345641827/91A1FED80C5405FBFDECB7691DEEC2A99C888691/"
+        },
+        {
+            title = "The Wind Can Be Still",
+            url = "http://cloud-3.steamusercontent.com/ugc/1691648084345642055/8672CE8DB3570EE1135699C85AEA2C9C9A1B1EB3/"
+        },
+        {
+            title = "Ancient",
+            url = "http://cloud-3.steamusercontent.com/ugc/1691648084345642290/A0748EFB3BBD7BF439CCAD4097BF218BD70E4F68/"
+        },
+        {
+            title = "A Golden Star Is Born",
+            url = "http://cloud-3.steamusercontent.com/ugc/1691648084348585015/E63E73FC7F461E35BB0ED3006187D2C02D50D559/"
+        }
+    })
 end
 
 function play(playlist)
-  math.randomseed(os.time())
-  local index = math.random(1,#playlist)
-  MusicPlayer.shuffle = false
-  MusicPlayer.repeat_track = false
-  MusicPlayer.setPlaylist(playlist)
-  MusicPlayer.playlistIndex = index - 1
-  --for i=1, math.random(1,#playlist) do MusicPlayer.skipForward() end
-  MusicPlayer.setCurrentAudioclip(playlist[index])
-  MusicPlayer.play()
-  Playing = true
+    math.randomseed(os.time())
+    local index = math.random(1, #playlist)
+    MusicPlayer.shuffle = false
+    MusicPlayer.repeat_track = false
+    MusicPlayer.setPlaylist(playlist)
+    MusicPlayer.playlistIndex = index - 1
+    --for i=1, math.random(1,#playlist) do MusicPlayer.skipForward() end
+    MusicPlayer.setCurrentAudioclip(playlist[index])
+    MusicPlayer.play()
+    Playing = true
 end
 
 function next()
-  local tracks = #MusicPlayer.getPlaylist()
-  if MusicPlayer.playlistIndex == tracks - 1 then
-    for i=1, tracks - 1 do MusicPlayer.skipBack() end
-  else
-    MusicPlayer.skipForward()
-  end
+    local tracks = #MusicPlayer.getPlaylist()
+    if MusicPlayer.playlistIndex == tracks - 1 then
+        for i = 1, tracks - 1 do
+            MusicPlayer.skipBack()
+        end
+    else
+        MusicPlayer.skipForward()
+    end
 end
 
 function previous()
-  if MusicPlayer.playlistIndex > 0 then
-    MusicPlayer.skipBack()
-  else
-    for i=1, #MusicPlayer.getPlaylist() - 1 do MusicPlayer.skipForward() end
-  end
+    if MusicPlayer.playlistIndex > 0 then
+        MusicPlayer.skipBack()
+    else
+        for i = 1, #MusicPlayer.getPlaylist() - 1 do
+            MusicPlayer.skipForward()
+        end
+    end
 end
 
 function stop()
-  if Playing then
+    if Playing then
+        MusicPlayer.pause()
+        Playing = false
+    else
+        MusicPlayer.play()
+        Playing = true
+    end
+end
+
+function fullStop()
     MusicPlayer.pause()
     Playing = false
-  else
-    MusicPlayer.play()
+end
+
+function resume(season)
     Playing = true
-  end
+    playCautiously(season)
 end
 
 function onObjectRotate(object, spin, flip)
-  if object != self then return end
-  if flip == 0 then
-    if Playing then MusicPlayer.play() end
-  else
+    if object != self then
+    return
+    end
+    if flip == 0 then
+    if Playing then
+    MusicPlayer.play()
+    end
+    else
     MusicPlayer.pause()
-  end
+    end
 end
 
 function onDestroy()
-  MusicPlayer.pause()
-  MusicPlayer.setPlaylist({})
+    MusicPlayer.pause()
+    MusicPlayer.setPlaylist({})
 end

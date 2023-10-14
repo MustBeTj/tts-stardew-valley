@@ -1,12 +1,12 @@
-require('util/variables')
-require('util/functions')
+require('variables')
+require('global-functions')
 
 -- Whether the Fish Track is currently being refilled.
 Locked = false
 
 function onLoad(_)
     self.createButton({
-        click_function = 'Discard',
+        click_function = 'DiscardFish',
         function_owner = self,
         position = { 0, 0.1, 1 },
         scale = { 2, 2, 2 },
@@ -16,12 +16,11 @@ function onLoad(_)
 end
 
 -- Discards the 2 rightmost fish tiles, then refills the Fish Track.
-function Discard()
+function DiscardFish()
     if not Locked then
         Locked = true
 
-        for _, fish in ipairs(GetObjectsInArea(SV_ID_Areas.FishDiscardQueue)) do
-            -- TODO: Consider discarding legendary fish if the game mode is "Journey"
+        for _, fish in ipairs(util().call('GetObjectsInArea', SV_ID_Areas.FishDiscardQueue)) do
             if fish.hasTag('Legend') then
                 getObjectFromGUID(SV_ID_GameObjects.FishBag).putObject(fish)
             else
@@ -29,31 +28,71 @@ function Discard()
             end
         end
 
-        StartRefill(0.5)
+        RefillFishTrack(0.5)
     end
 end
 
--- Starts the routine that refills the Fish Track.
-function StartRefill(waitTime)
+-- Restocks the Fish Bag.
+-- Used when the fish bag is empty. Takes all fish from the infinite bag and puts them in the main fish bag.
+function RestockFishBag()
+    local fishBag = getObjectFromGUID(SV_ID_GameObjects.FishBag)
+    local infiniteBag = getObjectFromGUID(SV_ID_GameObjects.FishRefillBag)
+
+    local restockBag = infiniteBag.takeObject({
+        position = AddVector(infiniteBag.getPosition(), { 0, -3, 0 }),
+        rotation = { 0, 180, 0 },
+    })
+
+    restockBag.setColorTint({ 0, 0, 0, 0 })
+    restockBag.interactable = false
+
+    Wait.time(function()
+        while #restockBag.getObjects() > 0 do
+            fishBag.putObject(restockBag.takeObject())
+        end
+
+        Wait.time(function()
+            destroyObject(restockBag)
+
+            -- Refill the Fish Track after the bag is restocked.
+            RefillFishTrack(0.5)
+        end, 0.5)
+    end, 0.5)
+end
+
+-- Starts the coroutine to refill the Fish Track.
+-- We need a coroutine because we need to wait for the fish tiles to be moved along the track.
+function RefillFishTrack(waitTime)
     Locked = true
-    Wait.time(||startLuaCoroutine(self, 'Refill'), waitTime)
+    Wait.time( ||startLuaCoroutine(self, 'Process_RefillFishTrack'), waitTime)
 end
 
 -- Refills the Fish Track.
-function Refill()
+-- Each coroutine will call this function to refill the Fish Track.
+function Process_RefillFishTrack()
+    local fishBag = getObjectFromGUID(SV_ID_GameObjects.FishBag)
+
     for x = 1, 5 do
-        if #getObjectFromGUID(SV_ID_Areas.FishTrack[x]).getObjects() == 0 then
-            getObjectFromGUID(SV_ID_GameObjects.FishBag).takeObject({
+        local fishInArea = util().call('GetObjectsInArea', SV_ID_Areas.FishTrack[x])
+
+        if #fishInArea == 0 then
+            -- Refill the Fish Bag if it's almost empty.
+            if #fishBag.getObjects() < 7 then
+                RestockFishBag()
+            end
+
+            fishBag.takeObject({
                 position = SV_Coords.FishTrack[1],
                 rotation = { 0, 180, 0 }
             })
 
+            -- Move the fish tiles along the track.
             if x ~= 1 then
                 for y = 1, x - 1 do
-                    local FishTrackArea = getObjectFromGUID(SV_ID_Areas.FishTrack[y])
+                    local nextFish = util().call('GetObjectsInArea', SV_ID_Areas.FishTrack[y])
 
-                    if #FishTrackArea.getObjects() ~= 0 then
-                        FishTrackArea.getObjects()[1].setPositionSmooth(SV_Coords.FishTrack[y + 1])
+                    if #nextFish ~= 0 then
+                        nextFish[1].setPositionSmooth(SV_Coords.FishTrack[y + 1])
                     end
                 end
             end
@@ -76,10 +115,36 @@ function onObjectLeaveScriptingZone(zone, obj)
     if (obj.hasTag('Fish') and Locked == false) then
         for x = 1, 5 do
             if zone.getGUID() == SV_ID_Areas.FishTrack[x] then
-                StartRefill(6)
+                RefillFishTrack(6)
                 break
             end
         end
     end
 end
 
+function onObjectEnterContainer(container, obj)
+    if container.getGUID() == SV_ID_GameObjects.FishDiscard then
+        local object = container.takeObject({
+            guid = obj.getGUID(),
+            position = AddVector(container.getPosition(), { 0, 1, -4 }),
+            rotation = { 0, 180, 0 },
+        })
+
+        -- If it's a normal fish, destroy it.
+        if object.hasTag('Fish') and not object.hasTag('Legend') then
+            destroyObject(object)
+        else
+            object.highlightOn('Red', 2)
+
+            Wait.time(function()
+                if object.hasTag('Fish') then
+                    -- If it's a legend fish, put it in the Fish Bag.
+                    getObjectFromGUID(SV_ID_GameObjects.FishBag).putObject(object)
+                else
+                    -- If not, put it back on the board.
+                    object.setPositionSmooth(AddVector(container.getPosition(), { -5.8, 2, -3.5 }))
+                end
+            end, 0.5)
+        end
+    end
+end

@@ -12,6 +12,18 @@ SV_PlayerColors = {
 }
 
 --!-----------------------------------------------------------------------------
+--! GAME OPTION LABELS
+--! Used to determine the label of the game options.
+--!-----------------------------------------------------------------------------
+
+SV_GameOptionLabels = {
+    WeatherEffects = 'Weather Effects',
+    SeasonLighting = 'Season Lighting',
+    AutoHarvest = 'Auto Harvest',
+    MusicPlayer = 'Music Player',
+}
+
+--!-----------------------------------------------------------------------------
 --! PROFESSION COLORS
 --! Used to determine the color of the player's profession.
 --! The list is ordered by the player's turn order.
@@ -25,14 +37,6 @@ SV_ProfessionColors = {
 }
 
 --!-----------------------------------------------------------------------------
---! STARTING PLAYER
---! Used to determine the starting player at the beginning of the game.
---! Some game rules also apply to the starting player, so it's important to know who it is.
---!-----------------------------------------------------------------------------
-
-SV_StartingPlayer = 'Yellow'
-
---!-----------------------------------------------------------------------------
 --! SEASONS
 --! The seasons in the game.
 --!-----------------------------------------------------------------------------
@@ -42,6 +46,13 @@ SV_Seasons = {
     'Summer',
     'Fall',
     'Winter',
+}
+
+SV_SeasonsReverse = {
+    'Winter',
+    'Fall',
+    'Summer',
+    'Spring',
 }
 
 --!-----------------------------------------------------------------------------
@@ -55,13 +66,6 @@ SV_PlayerTools = {
     FishingRod = 'Fishing Rod',
     WateringCan = 'Watering Can',
 }
-
---!-----------------------------------------------------------------------------
---! CURRENT SEASON
---! Used to determine the current season.
---!-----------------------------------------------------------------------------
-
-SV_CurrentSeason = 'Spring'
 
 --!-----------------------------------------------------------------------------
 --! SCRIPTING AREA IDS
@@ -114,11 +118,11 @@ SV_ID_Areas = {
             FishingRod = '0c8234',
             WateringCan = '64f645',
         },
-        Professions = {
-            Mining = '58780a',
-            Foraging = 'a656c6',
-            Fishing = 'c71d3e',
-            Farming = '5acec4',
+        ProfessionDecks = {
+            Miner = 'c2cdb4',
+            Forager = '821eb7',
+            Fisher = 'bbafab',
+            Farmer = '090553',
         },
     },
     FarmFields = {
@@ -159,6 +163,12 @@ SV_ID_Areas = {
             Green = '6e5c8e',
             Blue = 'ba1fd6',
             Yellow = 'eb24a9',
+        },
+        DiscardPile = {
+            Red = 'b7a4ad',
+            Green = 'dd836d',
+            Blue = 'de8e8a',
+            Yellow = '24a352',
         },
     },
     ProfessionSelection = {
@@ -208,6 +218,7 @@ SV_ID_GameObjects = {
             '40795d',
         },
     },
+    ConstructionsBag = '4298d3',
     FishBag = '091c69',
     FishDiscard = 'a0380d',
     FishRefillBag = 'db637c',
@@ -233,21 +244,17 @@ SV_ID_GameObjects = {
     GameBoard = '5a3add',
     Jukebox = 'a99efd',
     PlayerBoards = {
-        Red = {
-            Board = '7ace80',
-            DiscardPile = '906ca6',
+        Board = {
+            Red = '7ace80',
+            Green = '9bcd10',
+            Blue = 'fca070',
+            Yellow = '4ea8ef',
         },
-        Green = {
-            Board = '9bcd10',
-            DiscardPile = '7bb809',
-        },
-        Blue = {
-            Board = 'fca070',
-            DiscardPile = '049f7b',
-        },
-        Yellow = {
-            Board = '4ea8ef',
-            DiscardPile = '5242d5',
+        DiscardPile = {
+            Red = '906ca6',
+            Green = '25de3b',
+            Blue = '22e4c3',
+            Yellow = 'f97a25',
         },
     },
     PlayerPawns = {
@@ -291,9 +298,16 @@ SV_ID_GameObjects = {
                 '72e981',
                 '96a888',
             }
-        }
+        },
+        ArtifactsAndMinerals = '4c9235',
     },
     WeatherController = 'ed5fb5',
+    GameOptions = {
+        WeatherEffects = '31bc2b',
+        SeasonLighting = '4f6fff',
+        AutoHarvest = 'f914d1',
+        MusicPlayer = '1d1cdb',
+    },
 }
 
 --!-----------------------------------------------------------------------------
@@ -373,6 +387,7 @@ SV_Coords = {
         { -11.46, 2.0, 12.77 },
         { -8.95, 2.0, 12.77 },
     },
+    HarvestedCrop = { -7.4, 3, 7.65 },
     PurchasedConstructions = {
         { -29.37, 2, -29.88 },
         { -25.48, 2, -29.87 },
@@ -410,6 +425,12 @@ SV_Coords = {
         Green = { -11.39, 2, 7.40 },
         Blue = { -12.07, 2, 5.65 },
         Yellow = { -10.43, 2, 6.27 },
+    },
+    PlayerPawnsInBoard = {
+        Red = {-46.73, 0.83, -38.15},
+        Green = {-15.73, 0.83, -38.05},
+        Blue = {15.71, 0.83, -38.04},
+        Yellow = {46.34, 0.83, -38.08},
     },
     PlayerStartingTools = {
         Red = { -49.15, 1.3, -42.45 },
@@ -491,7 +512,12 @@ SV_Config = {
             Position = { -0.9, 0.2, 0.57 },
             Tag = 'Item',
         },
-    }
+    },
+    Modules = {
+        Actions = '8cdcd5',
+        Data = '96bf62',
+        Util = '2efd7e',
+    },
 }
 
 --!-------------------------------------------------------------------------------
@@ -590,6 +616,12 @@ SV_CameraPositions = {
         yaw = 0,
         distance = 100,
     },
+    Options = {
+        position = { 36.62, 1.4, -22.80 },
+        pitch = 70,
+        yaw = 0,
+        distance = 15,
+    },
 }
 
 --!-------------------------------------------------------------------------------
@@ -640,7 +672,10 @@ SV_LockedObjects = {
     '887e91', -- Animal supply tray
     '934cfb', -- Spouse pawn tray
     '94b609', -- Starting tools tray
-    '246d7f', -- Professions tray
+    'cd7dab', -- Mining profession tray
+    '0abe3c', -- Foraging profession tray
+    'da4608', -- Fishing profession tray
+    '29250f', -- Farming profession tray
     '8d7d63', -- Villagers tray
     'e9f129', -- Joja tiles tray
     '6b12f0', -- Map switchers tray
@@ -652,15 +687,12 @@ SV_LockedObjects = {
     '7bb809', -- Player discard pile 2
     '049f7b', -- Player discard pile 3
     '5242d5', -- Player discard pile 4
-    '4cc0be', -- Player discard bag 1
-    'b24fbf', -- Player discard bag 2
-    'a4b3cc', -- Player discard bag 3
-    '940a35', -- Player discard bag 4
     '29a461', -- Relationships board 1
     'c701d7', -- Relationships board 2
     '65b25d', -- Relationships board 3
     '23814b', -- Relationships board 4
     'ed5fb5', -- Weather Box
+    'c44be6', -- Game Options Tray
 
     'bdf4d4', -- Base Spring Forage Bag
     'd03e07', -- Base Spring Trees Bag
@@ -671,6 +703,7 @@ SV_LockedObjects = {
     '277b9e', -- Base Winter Forage Bag
     '29b8e3', -- Base Winter Trees Bag
     'db637c', -- Base Fish Bag
+    '091c69', -- Main Fish Bag
 
     'ee4b45', -- Hearts Bag
     '2f21a8', -- Gold Bag

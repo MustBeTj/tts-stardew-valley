@@ -1,0 +1,87 @@
+require('variables')
+
+--!-----------------------------------------------------------------------------
+--! Modules
+--!-----------------------------------------------------------------------------
+
+MODULE_GameData = nil
+
+-- Get the game data module.
+function data()
+    if not MODULE_GameData then
+        MODULE_GameData = getObjectFromGUID(SV_Config.Modules.Data)
+    end
+
+    return MODULE_GameData
+end
+
+MODULE_GameActions = nil
+
+-- Get the game actions module.
+function actions()
+    if not MODULE_GameActions then
+        MODULE_GameActions = getObjectFromGUID(SV_Config.Modules.Actions)
+    end
+
+    return MODULE_GameActions
+end
+
+MODULE_GameUtil = nil
+
+-- Get the game util module.
+function util()
+    if not MODULE_GameUtil then
+        MODULE_GameUtil = getObjectFromGUID(SV_Config.Modules.Util)
+    end
+
+    return MODULE_GameUtil
+end
+
+--!-----------------------------------------------------------------------------
+--! Language Utilities
+--!-----------------------------------------------------------------------------
+
+-- Combine 2 vectors.
+function AddVector(v1, v2)
+    return { v1[1] + v2[1], v1[2] + v2[2], v1[3] + v2[3] }
+end
+
+-- Get a table key by value.
+function GetTableKey(table, value)
+    for key, val in pairs(table) do
+        if val == value then
+            return key
+        end
+    end
+
+    return nil
+end
+
+-- Check if an item is in a table.
+function IsTableValue(table, item)
+    for key, value in pairs(table) do
+        if value == item then
+            return key
+        end
+    end
+
+    return false
+end
+
+-- Check if a table contains a key.
+function IsTableKey(table, key)
+    return table[key] ~= nil
+end
+
+-- Converts an RGB color to a table.
+function RgbToColor(r, g, b)
+    return { r = r / 255, g = g / 255, b = b / 255 }
+end
+
+-- Wait for a specified amount of time.
+function WaitSome(time)
+    local Time = os.clock() + time
+    while os.clock() < Time do
+        coroutine.yield(0)
+    end
+end

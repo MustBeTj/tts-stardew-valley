@@ -10,6 +10,5 @@ function onLoad(_)
 end
 
 function CheckPosition()
-  poss = self.getPosition()
-  print(poss[1]..","..poss[2]..","..poss[3])
+  log(self.getPosition())
 end

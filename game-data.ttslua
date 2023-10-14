@@ -1,0 +1,112 @@
+require('variables')
+require('global-functions')
+
+--!-----------------------------------------------------------------------------
+--! Game Options
+--!-----------------------------------------------------------------------------
+
+SV_GameOptions = {
+    WeatherEffects = true,
+    SeasonLighting = true,
+    AutoHarvest = true,
+    MusicPlayer = true,
+}
+
+-- Set a game option.
+function SetGameOption(params)
+    SV_GameOptions[params.option] = params.value
+end
+
+-- Get a game option.
+function GetGameOption(option)
+    return SV_GameOptions[option]
+end
+
+-- Get the label for a game option.
+function GetGameOptionLabel(option)
+    return SV_GameOptionLabels[option]
+end
+
+--!-----------------------------------------------------------------------------
+--! Game State
+--!-----------------------------------------------------------------------------
+
+SV_GameState = 'Setup'
+
+-- Set the current game state.
+function SetGameState(state)
+    SV_GameState = state
+end
+
+-- Get the current game state.
+function GetGameState()
+    return SV_GameState
+end
+
+--!-----------------------------------------------------------------------------
+--! Starting Player
+--!-----------------------------------------------------------------------------
+
+SV_StartingPlayer = nil
+
+-- Set the starting player.
+function SetStartingPlayer()
+    -- Find the first seated player.
+    local seatedPlayers = util().call('GetSeatedPlayers')
+
+    if #seatedPlayers > 0 then
+        -- The first seated player is the starting player.
+        SV_StartingPlayer = seatedPlayers[1]
+    else
+        -- No players are seated, so don't set a starting player.
+        SV_StartingPlayer = nil
+    end
+
+    if SV_StartingPlayer then
+        local pawn = util().call('GetPlayerPawn', SV_StartingPlayer)
+        broadcastToAll('The starting player is now ' .. pawn.getName(), SV_StartingPlayer)
+    else
+        SV_StartingPlayer = nil
+    end
+end
+
+-- Get the starting player.
+function GetStartingPlayer()
+    if not SV_StartingPlayer then
+        -- The starting player hasn't been set yet, so set it.
+        SetStartingPlayer()
+
+        if not SV_StartingPlayer then
+            -- We could not find a seated player, so return nil.
+            return nil
+        end
+    end
+
+    if not Player[SV_StartingPlayer].seated then
+        -- The starting player is no longer seated, so set it again.
+        SetStartingPlayer()
+
+        if not SV_StartingPlayer then
+            -- We could not find a seated player, so return nil.
+            return nil
+        end
+    end
+
+    return SV_StartingPlayer
+end
+
+--!-----------------------------------------------------------------------------
+--! Current Season
+--!-----------------------------------------------------------------------------
+
+SV_CurrentSeason = 'Spring'
+
+-- Set the current season.
+function SetCurrentSeason(season)
+    SV_CurrentSeason = season
+end
+
+-- Get the current season.
+function GetCurrentSeason()
+    return SV_CurrentSeason
+end
