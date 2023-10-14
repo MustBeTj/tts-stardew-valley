@@ -119,10 +119,10 @@ SV_ID_Areas = {
             WateringCan = '64f645',
         },
         ProfessionDecks = {
-            Miner = 'c2cdb4',
-            Forager = '821eb7',
-            Fisher = 'bbafab',
-            Farmer = '090553',
+            Miner = 'b2e39f',
+            Forager = '9dfad3',
+            Fisher = '7d4189',
+            Farmer = 'a4c443',
         },
     },
     FarmFields = {
