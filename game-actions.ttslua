@@ -373,6 +373,9 @@ function Do_SetCurrentSeason(season)
         -- Replace forageables.
         Do_ReplaceForageables(season)
 
+        -- Destroy the previous season's crops.
+        util().call('DestroyPlantedCrops')
+
         -- Change the lighting.
         util().call('SetSeasonLighting', season)
 

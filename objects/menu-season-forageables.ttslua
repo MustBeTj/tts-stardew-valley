@@ -3,7 +3,7 @@ require('global-functions')
 
 function onLoad(_)
     self.createButton({
-        click_function = 'PlaceSpringForageables',
+        click_function = 'SetSpring',
         function_owner = self,
         position = { 0, 0.2, -0.32 },
         width = 450,
@@ -13,7 +13,7 @@ function onLoad(_)
     })
 
     self.createButton({
-        click_function = 'PlaceSummerForageables',
+        click_function = 'SetSummer',
         function_owner = self,
         position = { 0, 0.2, -0.03 },
         width = 450,
@@ -23,7 +23,7 @@ function onLoad(_)
     })
 
     self.createButton({
-        click_function = 'PlaceFallForageables',
+        click_function = 'SetFall',
         function_owner = self,
         position = { 0, 0.2, 0.27 },
         width = 450,
@@ -33,7 +33,7 @@ function onLoad(_)
     })
 
     self.createButton({
-        click_function = 'PlaceWinterForageables',
+        click_function = 'SetWinter',
         function_owner = self,
         position = { 0, 0.2, 0.56 },
         width = 450,
@@ -43,18 +43,46 @@ function onLoad(_)
     })
 end
 
-function PlaceSpringForageables()
-    actions().call('Do_SetCurrentSeason', 'Spring')
+function SetSpring(_, player)
+    if data().call('GetCurrentSeason') == 'Spring' then
+        broadcastToColor('You are already in Spring!', player, 'Red')
+        return
+    end
+
+    Player[player].showConfirmDialog('Are you sure you want to change the season to Spring? This will replace the forageables on the board and destroy all planted crops.', function()
+        actions().call('Do_SetCurrentSeason', 'Spring')
+    end)
 end
 
-function PlaceSummerForageables()
-    actions().call('Do_SetCurrentSeason', 'Summer')
+function SetSummer(_, player)
+    if data().call('GetCurrentSeason') == 'Summer' then
+        broadcastToColor('You are already in Summer!', player, 'Red')
+        return
+    end
+
+    Player[player].showConfirmDialog('Are you sure you want to change the season to Summer? This will replace the forageables on the board and destroy all planted crops.', function()
+        actions().call('Do_SetCurrentSeason', 'Summer')
+    end)
 end
 
-function PlaceFallForageables()
-    actions().call('Do_SetCurrentSeason', 'Fall')
+function SetFall(_, player)
+    if data().call('GetCurrentSeason') == 'Fall' then
+        broadcastToColor('You are already in Fall!', player, 'Red')
+        return
+    end
+
+    Player[player].showConfirmDialog('Are you sure you want to change the season to Fall? This will replace the forageables on the board and destroy all planted crops.', function()
+        actions().call('Do_SetCurrentSeason', 'Fall')
+    end)
 end
 
-function PlaceWinterForageables()
-    actions().call('Do_SetCurrentSeason', 'Winter')
+function SetWinter(_, player)
+    if data().call('GetCurrentSeason') == 'Winter' then
+        broadcastToColor('You are already in Winter!', player, 'Red')
+        return
+    end
+
+    Player[player].showConfirmDialog('Are you sure you want to change the season to Winter? This will replace the forageables on the board and destroy all planted crops.', function()
+        actions().call('Do_SetCurrentSeason', 'Winter')
+    end)
 end
