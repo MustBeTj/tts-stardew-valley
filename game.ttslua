@@ -18,6 +18,7 @@ function onLoad(_)
         Setup_CreateBankButtons()
         Setup_CreateWaterCropsButton()
         Setup_SetPlayerBoardSnapPoints()
+        Setup_AddHotkeys()
 
         Setup_HideObjects()
         --Setup_LockObjects()
@@ -190,6 +191,21 @@ function Setup_CreateWaterCropsButton()
         color = { 0, 0.5, 1, 0.65 },
         tooltip = 'Click to water all crops'
     })
+end
+
+-- Create hotkeys.
+function Setup_AddHotkeys()
+    addHotkey("Find My Board", function(playerColor, _, _, isKeyUp)
+        if not isKeyUp then
+            SetCameraPosition(Player[playerColor], 'PlayerBoard')
+        end
+    end, true)
+
+    addHotkey("Find My Pawn", function(playerColor, _, _, isKeyUp)
+        if not isKeyUp then
+            SetCameraPosition(Player[playerColor], 'PlayerPawn')
+        end
+    end, true)
 end
 
 -- Hide objects that should not be visible.
