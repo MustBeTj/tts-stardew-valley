@@ -110,3 +110,29 @@ end
 function GetCurrentSeason()
     return SV_CurrentSeason
 end
+
+--!-----------------------------------------------------------------------------
+--! Save State
+--!-----------------------------------------------------------------------------
+
+-- Save the game state.
+function onSave()
+    return JSON.encode({
+        SV_GameOptions = SV_GameOptions,
+        SV_GameState = SV_GameState,
+        SV_StartingPlayer = SV_StartingPlayer,
+        SV_CurrentSeason = SV_CurrentSeason,
+    })
+end
+
+-- Load the game state.
+function onLoad(data)
+    if data ~= '' then
+        local savedData = JSON.decode(data)
+
+        SV_GameOptions = savedData.SV_GameOptions
+        SV_GameState = savedData.SV_GameState
+        SV_StartingPlayer = savedData.SV_StartingPlayer
+        SV_CurrentSeason = savedData.SV_CurrentSeason
+    end
+end
