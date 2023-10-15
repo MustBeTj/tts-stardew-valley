@@ -141,8 +141,9 @@ function Do_HarvestCrop(crop, player, index)
     end
 
     -- Move the crop to the player's inventory.
-    local tilePosition = AddVector(crop.getPosition(), { 0, 0.5, 0 })
-    tilePosition = AddVector(util().call('GetPlayerBoard', player).getPosition(), { 0, tilePosition[2], 0 })
+    local tilePosition = AddVector(crop.getPosition(), { 0, 1, 0 })
+    tilePosition = AddVector(getObjectFromGUID(SV_ID_GameObjects.PlayerBoards.DiscardPile[player]).getPosition(), { 0, tilePosition[2] + 3, 0 })
+    crop.locked = true
     crop.setPositionSmooth(tilePosition, false)
 
     Wait.time(function()
@@ -150,7 +151,11 @@ function Do_HarvestCrop(crop, player, index)
             player = targetPlayer,
             resource = crop,
         })
-    end, ((index - 1) * 0.5) + 1)
+
+        Wait.time(function()
+            crop.locked = false
+        end, 0.5)
+    end, ((index - 1) * 0.25) + 1)
 end
 
 -- Plant a crop in the field.
@@ -518,7 +523,8 @@ function Do_TakeResource(params)
                     })
                 elseif params.resource then
                     takenObj = params.resource
-                    params.resource.setPositionSmooth(AddVector(params.resource.getPosition(), { 0, 1, 0 }), false)
+                    -- TODO: Drop resource.
+                    params.resource.setPositionSmooth(AddVector(params.resource.getPosition(), { 0, -0.25, 0 }), false)
                 end
             else
                 -- Goes to the player inventory.
