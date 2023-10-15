@@ -1,62 +1,48 @@
 <!-- Xml UI. See documentation: https://api.tabletopsimulator.com/ui/introUI/ -->
-<Panel
-  width="1200"
-  id="CameraControls"
-  height="150"
-  color="rgba(0,0,0,0.5)"
-  padding="4"
-  rectAlignment="LowerCenter"
-  offsetXY="100 0"
-  scale="1 1 1"
->
-  <VerticalLayout>
-    <HorizontalLayout childForceExpandWidth="false">
-      <Text width="100%" color="rgb(1,1,1)" flexibleWidth="100">Camera Controls</Text>
-      <Button
-        text="▼"
-        id="CameraControlsToggle"
-        onClick="ToggleCameraControls"
-        ignoreLayout="true"
-        width="30"
-        height="30"
-        rectAlignment="MiddleRight"
-        color="rgba(0,0,0,0.5)"
-        textColor="rgb(1,1,1)"
-        tooltip="Hide camera position options"
-      />
-    </HorizontalLayout>
+<Panel>
+    <Panel
+            width="150"
+            height="250"
+            color="rgba(0,0,0,0.8)"
+            padding="4"
+            rectAlignment="MiddleLeft"
+            offsetXY="9 -20"
+            scale="1 1 1"
+    >
+        <VerticalLayout>
+            <Text width="100%" color="rgb(1,1,1)" flexibleWidth="100">Camera</Text>
+            <Button onClick="SetCameraPosition(Table)" text="Table"/>
+            <Button onClick="SetCameraPosition(SeasonDeck)" text="Season Deck" color="rgb(1, 0.75, 0.85)"/>
+            <Button onClick="SetCameraPosition(Bank)" text="Bank" color="rgb(1, 0.95, 0.55)"/>
+            <Button onClick="SetCameraPosition(Dice)" text="Dice" color="rgb(0.8, 1, 1)"/>
+            <Text width="100%" color="rgb(1,1,1)" flexibleWidth="100">------</Text>
+            <Button onClick="SetCameraPosition(PlayerBoard)" text="Board" color="rgb(0.7, 1, 0.7)"/>
+            <Button onClick="SetCameraPosition(PlayerPawn)" text="Pawn" color="rgb(0.4, 1, 0.5)"/>
+        </VerticalLayout>
+    </Panel>
 
-    <HorizontalLayout id="CameraControlsOptions">
-      <VerticalLayout>
-        <Button onClick="SetCameraPosition(Board)" text="Board" color="rgb(0.4, 0.4, 0.4)" textColor="rgb(1,1,1)" />
-        <Button onClick="SetCameraPosition(RuleBook)" text="Rule Book" color="rgb(0.8, 0.8, 0.8)" />
-      </VerticalLayout>
-
-      <VerticalLayout>
-        <HorizontalLayout>
-          <Button onClick="SetCameraPosition(SeasonDeck)" text="Season Deck" color="rgb(1, 0.85, 1)" />
-          <Button onClick="SetCameraPosition(Bank)" text="Bank" color="rgb(1, 0.95, 0.55)" />
-          <Button onClick="SetCameraPosition(PlayerBoard)" text="Your Board" color="rgb(0.5, 0.9, 0.5)" />
-          <Button onClick="SetCameraPosition(Dice)" text="Dice" color="rgb(0.8, 1, 1)" />
-        </HorizontalLayout>
-
-        <HorizontalLayout>
-          <Button onClick="SetCameraPosition(Bundles)" text="Bundles" />
-          <Button onClick="SetCameraPosition(Goals)" text="Goals" />
-          <Button onClick="SetCameraPosition(Shop)" text="Shop" />
-          <Button onClick="SetCameraPosition(Farm)" text="Farm" />
-          <Button onClick="SetCameraPosition(FishTrack)" text="Fish Track" />
-          <Button onClick="SetCameraPosition(ItemDecks)" text="Item Decks" />
-          <Button onClick="SetCameraPosition(Mines)" text="Mines" />
-          <Button onClick="SetCameraPosition(Museum)" text="Museum" />
-          <Button onClick="SetCameraPosition(Jukebox)" text="Jukebox" color="rgb(1, 0.95, 0.55)" />
-        </HorizontalLayout>
-      </VerticalLayout>
-
-      <VerticalLayout>
-        <Button onClick="SetCameraPosition(Reset)" text="Reset" color="rgb(0.4, 0.4, 0.4)" textColor="rgb(1,1,1)" />
-        <Button onClick="SetCameraPosition(Options)" text="Game Options" color="rgb(0.8, 0.8, 0.8)" />
-      </VerticalLayout>
-    </HorizontalLayout>
-  </VerticalLayout>
+    <Panel
+            width="150"
+            height="370"
+            color="rgba(0,0,0,0.8)"
+            padding="4"
+            rectAlignment="MiddleRight"
+            offsetXY="-10 0"
+            scale="1 1 1"
+    >
+        <VerticalLayout>
+            <Text width="100%" color="rgb(1,1,1)" flexibleWidth="100">Camera</Text>
+            <Button onClick="SetCameraPosition(Goals)" text="Goals" color="rgb(1, 0.95, 0.55)"/>
+            <Button onClick="SetCameraPosition(Bundles)" text="Bundles" color="rgb(1, 0.75, 0.85)"/>
+            <Button onClick="SetCameraPosition(Farm)" text="Farm"/>
+            <Button onClick="SetCameraPosition(FishTrack)" text="Fish Track"/>
+            <Button onClick="SetCameraPosition(ItemDecks)" text="Item Decks"/>
+            <Button onClick="SetCameraPosition(Mines)" text="Mines"/>
+            <Button onClick="SetCameraPosition(Museum)" text="Museum"/>
+            <Button onClick="SetCameraPosition(SupplyBags)" text="Supply Bags"/>
+            <Button onClick="SetCameraPosition(Shop)" text="Shop"/>
+            <Button onClick="SetCameraPosition(RuleBook)" text="Rule Book" color="rgb(0.8, 0.8, 0.8)"/>
+            <Button onClick="SetCameraPosition(Options)" text="Game Options" color="rgb(0.8, 0.8, 0.8)"/>
+        </VerticalLayout>
+    </Panel>
 </Panel>

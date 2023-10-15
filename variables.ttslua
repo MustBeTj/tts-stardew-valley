@@ -526,41 +526,29 @@ SV_Config = {
 --!-------------------------------------------------------------------------------
 
 SV_CameraPositions = {
-    Board = {
-        position = { 0, 0, -4 },
-        pitch = 55,
-        yaw = 0,
-        distance = 50,
-    },
-    RuleBook = {
-        position = { -68.09, 0.76, -2 },
-        pitch = 80,
-        yaw = 0,
-        distance = 40,
-    },
-    SeasonDeck = {
-        position = { 0.4, 0, -15 },
+    Bank = {
+        position = { 0, 0, -32 },
         pitch = 70,
         yaw = 0,
-        distance = 30,
+        distance = 28,
     },
-    Jukebox = {
-        position = { 26.56, 0.96, -20.40 },
-        pitch = 80,
+    Bundles = {
+        position = { 8.28, 1.42, 14.97 },
+        pitch = 70,
         yaw = 0,
-        distance = 10,
+        distance = 20,
     },
-    Shop = {
-        position = { -28.06, 1.35, -10.20 },
+    Dice = {
+        position = { 0.00, 1.03, -44 },
         pitch = 55,
         yaw = 0,
-        distance = 30,
+        distance = 25,
     },
     Farm = {
         position = { -15.29, 1.42, 4.36 },
         pitch = 55,
         yaw = 0,
-        distance = 40,
+        distance = 20,
     },
     FishTrack = {
         position = { -11.31, 1.42, -16 },
@@ -568,9 +556,21 @@ SV_CameraPositions = {
         yaw = 0,
         distance = 20,
     },
+    Goals = {
+        position = { -10, 1.42, 13.5 },
+        pitch = 70,
+        yaw = 0,
+        distance = 15,
+    },
+    Jukebox = {
+        position = { 26.56, 0.96, -20.40 },
+        pitch = 80,
+        yaw = 0,
+        distance = 10,
+    },
     ItemDecks = {
-        position = { -24.46, 1.42, -21 },
-        pitch = 55,
+        position = { 0, 1, -53 },
+        pitch = 70,
         yaw = 0,
         distance = 20,
     },
@@ -586,29 +586,11 @@ SV_CameraPositions = {
         yaw = 0,
         distance = 20,
     },
-    Bundles = {
-        position = { 8.28, 1.42, 14.97 },
-        pitch = 70,
-        yaw = 0,
-        distance = 25,
-    },
-    Goals = {
-        position = { -10, 1.42, 13.5 },
+    Options = {
+        position = { 38, 1.4, -24 },
         pitch = 70,
         yaw = 0,
         distance = 15,
-    },
-    Dice = {
-        position = { 0.00, 1.03, -46.20 },
-        pitch = 55,
-        yaw = 0,
-        distance = 30,
-    },
-    Bank = {
-        position = { 0, 0, -32 },
-        pitch = 70,
-        yaw = 0,
-        distance = 28,
     },
     Reset = {
         position = { 0, 0, -6 },
@@ -616,11 +598,35 @@ SV_CameraPositions = {
         yaw = 0,
         distance = 100,
     },
-    Options = {
-        position = { 36.62, 1.4, -22.80 },
+    RuleBook = {
+        position = { -68.09, 0.76, -1 },
+        pitch = 80,
+        yaw = 0,
+        distance = 30,
+    },
+    SeasonDeck = {
+        position = { 0.4, 0, -13 },
         pitch = 70,
         yaw = 0,
         distance = 15,
+    },
+    SupplyBags = {
+        position = { 25, 1, -11 },
+        pitch = 70,
+        yaw = 0,
+        distance = 20,
+    },
+    Shop = {
+        position = { -28.06, 1.35, -10.20 },
+        pitch = 55,
+        yaw = 0,
+        distance = 20,
+    },
+    Table = {
+        position = { 0, 0, -4 },
+        pitch = 55,
+        yaw = 0,
+        distance = 50,
     },
 }
 

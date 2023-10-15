@@ -216,16 +216,25 @@ end
 
 -- Set the camera to a specific location.
 function SetCameraPosition(player, location)
-    if location == 'PlayerBoard' then
+    if location == 'PlayerBoard' or location == 'PlayerPawn' then
         if util().call('PlayerExists', player.color) then
-            local boardPosition = util().call('GetPlayerBoard', player.color).getPosition()
+            local position
 
-            player.lookAt({
-                position = AddVector(boardPosition, { 0, 0, -6 }),
-                pitch = 70,
-                yaw = 0,
-                distance = 35,
-            })
+            if location == 'PlayerBoard' then
+                player.lookAt({
+                    position = util().call('GetPlayerBoard', player.color).getPosition(),
+                    pitch = 70,
+                    yaw = 0,
+                    distance = 20,
+                })
+            elseif location == 'PlayerPawn' then
+                player.lookAt({
+                    position = util().call('GetPlayerPawn', player.color).getPosition(),
+                    pitch = 60,
+                    yaw = 0,
+                    distance = 25,
+                })
+            end
         else
             broadcastToColor('You must choose a profession first!', player.color, 'Red')
         end
@@ -233,30 +242,6 @@ function SetCameraPosition(player, location)
         player.lookAt(SV_CameraPositions[location])
     end
 end
-
--- Toggle the camera positions menu.
-function ToggleCameraControls()
-    if ShowCameraControls then
-        ShowCameraControls = false
-        UI.hide('CameraControlsOptions')
-        UI.setAttribute('CameraControls', 'width', 300)
-        UI.setAttribute('CameraControls', 'height', 40)
-        UI.setAttribute('CameraControlsToggle', 'text', '▲')
-        UI.setAttribute('CameraControlsToggle', 'tooltip', 'Show camera position options')
-    else
-        ShowCameraControls = true
-        UI.show('CameraControlsOptions')
-        UI.setAttribute('CameraControls', 'width', 1200)
-        UI.setAttribute('CameraControls', 'height', 150)
-        UI.setAttribute('CameraControlsToggle', 'text', '▼')
-        UI.setAttribute('CameraControlsToggle', 'tooltip', 'Hide camera position options')
-    end
-
-    UI.setAttribute('CameraControlsToggle', 'textColor', 'rgb(1,1,1)')
-end
-
--- Show camera controls by default.
-ShowCameraControls = true
 
 --!-----------------------------------------------------------------------------
 --! TTS Events
