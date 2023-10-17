@@ -263,6 +263,7 @@ SV_ID_GameObjects = {
         Blue = 'ce7f3f',
         Green = '67b9b8',
     },
+    Shed = 'b5a5eb',
     StartingPlayerToken = 'd323a7',
     StartingToolDecks = {
         Pickaxe = 'e62c83',

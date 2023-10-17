@@ -14,7 +14,8 @@
             <Button onClick="SetCameraPosition(Table)" text="Table"/>
             <Button onClick="SetCameraPosition(SeasonDeck)" text="Season Deck" color="rgb(1, 0.75, 0.85)"/>
             <Button onClick="SetCameraPosition(Bank)" text="Bank" color="rgb(1, 0.95, 0.55)"/>
-            <Button onClick="SetCameraPosition(Dice)" text="Dice" color="rgb(0.8, 1, 1)"/>
+            <Button onClick="SetCameraPosition(Dice)" text="Dice" color="rgb(0.7, 1, 1)"/>
+            <Button onClick="SetCameraPosition(Shed)" text="Shed" color="rgb(0.85, 0.7, 1)"/>
             <Text width="100%" color="rgb(1,1,1)" flexibleWidth="100">------</Text>
             <Button onClick="SetCameraPosition(PlayerBoard)" text="Board" color="rgb(0.7, 1, 0.7)"/>
             <Button onClick="SetCameraPosition(PlayerPawn)" text="Pawn" color="rgb(0.4, 1, 0.5)"/>

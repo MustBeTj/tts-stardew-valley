@@ -233,6 +233,7 @@ end
 -- Set the camera to a specific location.
 function SetCameraPosition(player, location)
     if location == 'PlayerBoard' or location == 'PlayerPawn' then
+        -- Go to the player board or pawn.
         if util().call('PlayerExists', player.color) then
             local position
 
@@ -253,6 +254,20 @@ function SetCameraPosition(player, location)
             end
         else
             broadcastToColor('You must choose a profession first!', player.color, 'Red')
+        end
+    elseif location == 'Shed' then
+        -- Go to the shed.
+        local shed = getObjectFromGUID(SV_ID_GameObjects.Shed)
+
+        if shed then
+            player.lookAt({
+                position = shed.getPosition(),
+                pitch = 60,
+                yaw = 0,
+                distance = 20,
+            })
+        else
+            broadcastToColor("You don't own a Shed yet!", player.color, 'Red')
         end
     else
         player.lookAt(SV_CameraPositions[location])
