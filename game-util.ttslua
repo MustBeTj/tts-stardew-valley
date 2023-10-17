@@ -150,6 +150,17 @@ function CalculateResourcesValue(resources)
     }
 end
 
+-- Get the shed construction if it's already built.
+function GetShed()
+    local constructions = util().call('GetObjectsInArea', SV_ID_Areas.PurchasedConstructionsTray)
+
+    for _, construction in pairs(constructions) do
+        if construction.getGUID() == SV_ID_GameObjects.Shed then
+            return construction
+        end
+    end
+end
+
 --!-----------------------------------------------------------------------------
 --! Reusable Button Creation Functions
 --! Used for buttons that can be disabled and re-enabled depending on a context.
