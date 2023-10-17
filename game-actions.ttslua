@@ -70,6 +70,21 @@ function Do_BuyConstruction(tile)
             newTilePosition = SV_Coords.PurchasedConstructions[constructionsCount + 1]
         end
 
+        -- Add snap point if the construction is a shed.
+        if tile.getGUID() == SV_ID_GameObjects.Shed then
+            tile.setSnapPoints({
+                {
+                    position = { 0, 0.5, 0 },
+                    rotation = { 0, 0, 0 },
+                    rotation_snap = true,
+                    tags = { "Resource" }
+                }
+            })
+        end
+
+        -- Flip the construction tile.
+        tile.setRotationSmooth({ 0, 180, 180 }, false, true)
+
         -- Move the construction to the appropriate tray.
         tile.setPositionSmooth(newTilePosition, false)
 
@@ -112,6 +127,9 @@ function Do_DiscardPile(discardPile, player)
                     if resource.hasTag('Museum Item') then
                         -- Museum items are not discarded, but rather moved back to the supply bag.
                         getObjectFromGUID(SV_ID_GameObjects.SupplyBags.ArtifactsAndMinerals).putObject(resource)
+                    elseif resource.hasTag('Fish') and resource.hasTag('Legend') then
+                        -- Legendary fish are not discarded, but rather moved back to the fish bag.
+                        getObjectFromGUID(SV_ID_GameObjects.FishBag).putObject(resource)
                     else
                         destroyObject(resource)
                     end
@@ -122,40 +140,29 @@ function Do_DiscardPile(discardPile, player)
 end
 
 -- Harvest a crop and put it in the player's inventory.
-function Do_HarvestCrop(crop, player, index)
-    local targetPlayer
-
-    if util().call('PlayerExists', player) then
-        targetPlayer = player
-    else
-        broadcastToColor("You don't have an inventory! Select a profession before playing", player, 'Red')
-        broadcastToAll('Moving harvested crop to the Starting Player', 'Yellow')
-
-        targetPlayer = data().call('GetStartingPlayer')
-    end
-
+function Do_HarvestCrops(crops, player)
     -- Bail if we can't find a player with an inventory.
-    if not Player[targetPlayer].seated then
-        broadcastToAll('Could not find a player with an inventory. Cannot harvest crop.', 'Red')
+    if not util().call('PlayerExists', player) or not Player[player].seated then
+        broadcastToAll("You don't have an inventory! Select a profession before playing.", 'Red')
         return
     end
 
-    -- Move the crop to the player's inventory.
-    local tilePosition = AddVector(crop.getPosition(), { 0, 1, 0 })
-    tilePosition = AddVector(getObjectFromGUID(SV_ID_GameObjects.PlayerBoards.DiscardPile[player]).getPosition(), { 0, tilePosition[2] + 3, 0 })
-    crop.locked = true
-    crop.setPositionSmooth(tilePosition, false)
-
-    Wait.time(function()
-        Do_TakeResource({
-            player = targetPlayer,
-            resource = crop,
-        })
+    for i, crop in ipairs(crops) do
+        -- Hover the crop slightly above its current position.
+        crop.locked = true
 
         Wait.time(function()
+            crop.setPositionSmooth(AddVector(crop.getPosition(), { 0, 10, 0 }), false)
+
+            Do_TakeResource({
+                player = player,
+                resource = crop,
+                doDiscard = false,
+            })
+
             crop.locked = false
-        end, 0.5)
-    end, ((index - 1) * 0.25) + 1)
+        end, (i - 1) * 0.25)
+    end
 end
 
 -- Plant a crop in the field.
@@ -507,54 +514,117 @@ end
 
 -- Take the specified resource and put it in the player's inventory.
 function Do_TakeResource(params)
-    if util().call('PlayerExists', params.player) then
-        Wait.time(function()
-            local takenObj
+    local doDiscard = params.doDiscard
 
-            -- Decide where to put the resource.
-            local inventoryItems = util().call('GetPlayerInventory', params.player)
+    if doDiscard == nil then
+        doDiscard = true
+    end
 
-            if #inventoryItems + 1 > 6 then
-                -- Goes to the discard pile.
-                if params.bag then
-                    takenObj = params.bag.takeObject({
-                        position = AddVector(params.bag.getPosition(), { 0, 10, 0 }),
-                        rotation = { 0, 180, 0 }
-                    })
-                elseif params.resource then
-                    takenObj = params.resource
-                    -- TODO: Drop resource.
-                    params.resource.setPositionSmooth(AddVector(params.resource.getPosition(), { 0, -0.25, 0 }), false)
-                end
+    local callback = params.callback or function()
+    end
+
+    -- Bail early if the player doesn't have an inventory.
+    if not util().call('PlayerExists', params.player) then
+        broadcastToColor("You don't have an inventory! Select a profession before playing.", params.player, 'Red')
+        callback(false)
+        return
+    end
+
+    -- Get the current inventory items.
+    local inventoryItems = util().call('GetPlayerInventory', params.player)
+    local isInventoryFull = #inventoryItems >= 6
+
+    -- The reference to the taken object.
+    local resourceObject = params.resource
+
+    -- If the resource is in a bag, take it from the bag, but only if the inventory isn't full.
+    if not isInventoryFull and params.bag then
+        resourceObject = params.bag.takeObject({
+            position = AddVector(params.bag.getPosition(), { 0, 1, 0 }),
+            rotation = { 0, 180, 0 }
+        })
+    end
+
+    -- Bail if the inventory is full.
+    -- Since the resource is already in the discard pile, we can just stop here.
+    if #inventoryItems == 6 then
+        broadcastToColor('Your inventory is full!', params.player, 'Red')
+
+        if resourceObject then
+            -- Get the shed construction.
+            local shed = util().call('GetShed')
+
+            if shed then
+                -- Move the resource to the shed.
+                broadcastToAll('A resource was placed in the shed.', 'Teal')
+
+                resourceObject.setPositionSmooth(AddVector(shed.getPosition(), { 0, 5, 0 }), false, true)
             else
-                -- Goes to the player inventory.
-                local playerBoardPosition = util().call('GetPlayerBoard', params.player).getPosition()
+                -- Highlight the resource in red.
+                resourceObject.highlightOn('Red', 2)
 
-                -- Reorganize the player inventory.
-                for x, item in ipairs(inventoryItems) do
-                    item.setPositionSmooth(AddVector(playerBoardPosition, SV_Coords.PlayerBoardInventoryOffsets[x]), false)
-                end
+                if doDiscard then
+                    -- Move the resource to the discard pile.
+                    local discardPile = getObjectFromGUID(SV_ID_GameObjects.PlayerBoards.DiscardPile[params.player])
+                    local newPosition = AddVector(discardPile.getPosition(), { 0, 3, 0 })
 
-                if params.bag then
-                    takenObj = params.bag.takeObject({
-                        position = AddVector(playerBoardPosition, SV_Coords.PlayerBoardInventoryOffsets[#inventoryItems + 1]),
-                        rotation = { 0, 180, 0 }
-                    })
-                elseif params.resource then
-                    takenObj = params.resource
-                    params.resource.setPositionSmooth(AddVector(playerBoardPosition, SV_Coords.PlayerBoardInventoryOffsets[#inventoryItems + 1]), false)
+                    resourceObject.setPositionSmooth(newPosition, false, true)
+
+                    -- Make the object non-interactable for a short time.
+                    resourceObject.interactable = false
+
+                    Wait.time(function()
+                        resourceObject.interactable = true
+                    end, 0.5)
+                else
+                    -- Move the resource slightly so that it doesn't get stuck.
+                    resourceObject.setPositionSmooth(AddVector(resourceObject.getPosition(), { 0, 2, 0 }), false, false)
                 end
             end
+        end
 
-            takenObj.interactable = false
-            takenObj.highlightOn(params.player, 2)
+        callback(false)
+        return
+    end
 
-            Wait.time(function()
-                takenObj.interactable = true
-            end, 0.5)
-        end, 0.2)
-    else
-        broadcastToColor("You don't have an inventory! Select a profession before playing.", params.player, 'Red')
+    -- Get the player's board position.
+    local playerBoardPosition = util().call('GetPlayerBoard', params.player).getPosition()
+
+    -- Reorganize the player inventory.
+    for x, item in ipairs(inventoryItems) do
+        item.setPositionSmooth(AddVector(playerBoardPosition, SV_Coords.PlayerBoardInventoryOffsets[x]), false, true)
+    end
+
+    -- Move the resource to the player's inventory.
+    resourceObject.setPositionSmooth(AddVector(playerBoardPosition, SV_Coords.PlayerBoardInventoryOffsets[#inventoryItems + 1]), false, true)
+
+    -- Highlight the taken object.
+    util().call('HighlightObject', { object = resourceObject, player = params.player })
+
+    -- Make the object non-interactable for a short time.
+    resourceObject.interactable = false
+
+    Wait.time(function()
+        resourceObject.interactable = true
+    end, 0.5)
+
+    callback(true)
+end
+
+-- Take the specified resource from the bag and put it in the player's inventory.
+-- We need a separate function for this because we need a throttle to prevent the player from taking resources too quickly.
+function Do_TakeResourceFromBag(bag, player)
+    if not Locked_Do_TakeResourceFromBag then
+        Locked_Do_TakeResourceFromBag = true
+
+        Do_TakeResource({
+            bag = bag,
+            player = player,
+        })
+
+        Wait.time(function()
+            Locked_Do_TakeResourceFromBag = false
+        end, 1)
     end
 end
 
@@ -564,26 +634,14 @@ function Do_TakeThis(obj, player)
     Do_TakeResource({
         player = player,
         resource = obj,
+        doDiscard = false,
+        callback = function(success)
+            if success then
+                -- Remove the button.
+                util().call('DisableButton', obj)
+            end
+        end
     })
-
-    -- Remove the button.
-    util().call('DisableButton', obj)
-end
-
--- Take the specified resource from the bag and put it in the player's inventory.
-function Do_TakeResourceFromBag(bag, player)
-    if not Locked_Do_TakeResourceFromBag then
-        Locked_Do_TakeResourceFromBag = true
-
-        Do_TakeResource({
-            bag = bag,
-            player = player
-        })
-
-        Wait.time(function()
-            Locked_Do_TakeResourceFromBag = false
-        end, 1)
-    end
 end
 
 -- Water all crops.
@@ -591,31 +649,28 @@ function Do_WaterCrops(_, player)
     if not Locked_Do_WaterCrops then
         Locked_Do_WaterCrops = true
 
-        for x = 1, 5 do
+        -- For each farm field, move the crops to the next field.
+        for fieldIndex = 1, 5 do
             Wait.time(function()
-                local y = 6 - x
-                local plantedCrops = util().call('GetObjectsInArea', SV_ID_Areas.FarmFields[y])
+                -- The fields are numbered from right to left, so we need to reverse the index.
+                local reverseFieldIndex = 6 - fieldIndex
+                local plantedCrops = util().call('GetObjectsInArea', SV_ID_Areas.FarmFields[reverseFieldIndex])
 
-                if #plantedCrops ~= 0 then
-                    for z, tile in ipairs(plantedCrops) do
-                        if y == 5 then
-                            if data().call('GetGameOption', 'AutoHarvest') then
-                                Do_HarvestCrop(tile, player, z)
-                            else
-                                -- Move the crop to the side.
-                                tile.setPositionSmooth(SV_Coords.HarvestedCrop, false)
-
-                                Wait.time(function()
-                                    util().call('PingObject', { player = player, object = tile })
-                                end, 1.5)
-                            end
-                        else
+                if #plantedCrops > 0 then
+                    if fieldIndex == 1 then
+                        -- Harvest the crop if the Auto Harvest option is enabled.
+                        if data().call('GetGameOption', 'AutoHarvest') then
+                            Do_HarvestCrops(plantedCrops, player)
+                        end
+                    else
+                        -- Move the crops to the next field.
+                        for _, tile in ipairs(plantedCrops) do
                             local tilePosition = AddVector(tile.getPosition(), { 0, 0.5, 0 })
-                            tile.setPositionSmooth(AddVector(SV_Coords.FarmFields[x - 1], { 0, tilePosition[2] - 4, 0 }), false, true)
+                            tile.setPositionSmooth(AddVector(SV_Coords.FarmFields[fieldIndex - 1], { 0, tilePosition[2] - 4, 0 }), false, true)
                         end
                     end
                 end
-            end, (x - 1) * 0.1)
+            end, (fieldIndex - 2) * 0.1)
         end
 
         Wait.time(function()
