@@ -724,7 +724,6 @@ SV_LockedObjects = {
     '277b9e', -- Base Winter Forage Bag
     '29b8e3', -- Base Winter Trees Bag
     'db637c', -- Base Fish Bag
-    '091c69', -- Main Fish Bag
 
     'ee4b45', -- Hearts Bag
     '2f21a8', -- Gold Bag
