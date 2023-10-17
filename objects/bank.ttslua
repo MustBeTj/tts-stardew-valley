@@ -36,7 +36,7 @@ function ProcessPayment()
         if obj.hasTag('Heart') or obj.hasTag('Gold') then
             index = index + 1
             Wait.time(function()
-                obj.setPositionSmooth({ 5.5, 50, -31.9 })
+                obj.setPositionSmooth(AddVector(obj.getPosition(), { 0, -3, 0 }))
                 Wait.time(function()
                     destroyObject(obj)
                 end, 1)
