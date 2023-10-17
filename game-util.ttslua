@@ -321,6 +321,8 @@ function MoveStartingPlayerToken()
 
     if startingPlayer then
         startingPlayerToken.setPositionSmooth(SV_Coords.StartingPlayerTokens[startingPlayer], false)
+    else
+        startingPlayerToken.setPositionSmooth({0, 3, -40}, false)
     end
 end
 
