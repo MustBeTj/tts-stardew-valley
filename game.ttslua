@@ -21,7 +21,7 @@ function onLoad(_)
         Setup_AddHotkeys()
 
         Setup_HideObjects()
-        --Setup_LockObjects()
+        Setup_LockObjects()
 
         -- Play music.
         if data().call('GetGameOption', 'MusicPlayer') then
@@ -212,7 +212,7 @@ end
 function Setup_HideObjects()
     for _, id in pairs(SV_HiddenObjects) do
         local color = { r = 0, g = 0, b = 0, a = 0 }
-        color = { r = 1, g = 0.5, b = 0.5, a = 1 } -- Debug
+        --color = { r = 1, g = 0.5, b = 0.5, a = 1 } -- Debug
         getObjectFromGUID(id).setColorTint(color)
     end
 end
@@ -220,9 +220,15 @@ end
 -- Lock objects that should not be interactable.
 function Setup_LockObjects()
     for _, objID in pairs(SV_LockedObjects) do
-        --local color = { r = 1, g = 0.5, b = 0.5, a = 1 } -- Debug
-        --getObjectFromGUID(objID).setColorTint(color) -- Debug
-        getObjectFromGUID(objID).interactable = false
+        local obj = getObjectFromGUID(objID)
+
+        if obj then
+            --local color = { r = 1, g = 0.5, b = 0.5, a = 1 } -- Debug
+            --getObjectFromGUID(objID).setColorTint(color) -- Debug
+            obj.interactable = false
+        else
+            log('Object not found: ' .. objID)
+        end
     end
 end
 
