@@ -17,8 +17,8 @@
             <Button onClick="SetCameraPosition(Dice)" text="Dice" color="rgb(0.7, 1, 1)"/>
             <Button onClick="SetCameraPosition(Shed)" text="Shed" color="rgb(0.85, 0.7, 1)"/>
             <Text width="100%" color="rgb(1,1,1)" flexibleWidth="100">------</Text>
-            <Button onClick="SetCameraPosition(PlayerBoard)" text="Board" color="rgb(0.7, 1, 0.7)"/>
-            <Button onClick="SetCameraPosition(PlayerPawn)" text="Pawn" color="rgb(0.4, 1, 0.5)"/>
+            <Button onClick="SetCameraPosition(PlayerBoard)" text="Board" color="rgb(0.4, 1, 0.5)"/>
+            <Button onClick="SetCameraPosition(PlayerPawn)" text="Pawn" color="rgb(0.7, 1, 0.7)"/>
         </VerticalLayout>
     </Panel>
 
