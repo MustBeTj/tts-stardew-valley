@@ -1,0 +1,366 @@
+require('variables')
+require('global-functions')
+
+function onLoad()
+    if data().call('GetGameState') ~= 'Ongoing' then
+        local newGameTrigger = getObjectFromGUID(SV_ID_GameObjects.NewGameOptions.NewGameButton)
+
+        newGameTrigger.createButton({
+            click_function = 'NewGame',
+            function_owner = self,
+            position = { 0, 0.1, 0 },
+            width = 900,
+            height = 900,
+            color = { 0, 0, 0, 0 },
+            tooltip = 'Start a new game',
+        })
+    end
+end
+
+-- Prints a message to all players.
+function PrintStep(msg)
+    --printToAll(msg, { r = 0, g = 1, b = 0 })
+end
+
+-- Starts a new game.
+function NewGame()
+    -- Get the game mode and card set.
+    local gameOptionMode = util().call('IsObjectFaceUp', getObjectFromGUID(SV_ID_GameObjects.NewGameOptions.Mode)) and 'Standard' or 'Journey'
+    local gameOptionCards = util().call('IsObjectFaceUp', getObjectFromGUID(SV_ID_GameObjects.NewGameOptions.Cards)) and 'Standard' or 'All'
+
+    -- Determine the game options before starting the game.
+    local oGoals
+    local oBundles
+    local oConstructions
+    local oYears
+
+    if gameOptionMode == 'Standard' then
+        oGoals = 4
+        oBundles = 'standard'
+        oConstructions = 2
+        oYears = 1
+    else
+        oGoals = 8 -- All
+        oBundles = 'all'
+        oConstructions = 7 -- All
+        oYears = 10
+    end
+
+    -- Begin setup.
+    data().call('SetGameState', 'Ongoing')
+
+    -- Delete objects that are no longer needed.
+    Start_DeleteObjects()
+
+    -- Move the Starting Player token.
+    Start_StartingPlayer()
+
+    -- Update the player cameras.
+    Start_UpdatePlayerCameras()
+
+    -- Begin checking the current day's weather.
+    Start_BeginCheckingDayWeather()
+
+    -- Shuffle all decks.
+    PrintStep('Shuffling decks...')
+    Start_ShuffleDecks()
+
+    -- Fill the Fish Track.
+    Wait.time(function()
+        PrintStep('Filling the fish track...')
+        Start_FillFishTrack()
+    end, 0.3)
+
+    -- Place forageables for Spring.
+    Wait.time(function()
+        PrintStep('Placing forageables for spring...')
+        actions().call('Do_SetCurrentSeason', 'Spring')
+    end, 0.6)
+
+    -- Build and place the Seasons Deck.
+    Wait.time(function()
+        PrintStep('Building the seasons deck...')
+        Start_BuildSeasonsDeck(oYears, gameOptionCards)
+    end, 2)
+
+    -- Place Grandpa's Goals.
+    Wait.time(function()
+        PrintStep("Placing grandpa's goals...")
+        Start_PlaceGoals(oGoals)
+    end, 2.5)
+
+    -- Place Community Center Bundles.
+    Wait.time(function()
+        PrintStep('Placing Community Center bundles...')
+        Start_PlaceBundles(oBundles)
+    end, 2.5)
+
+    -- Place available Constructions.
+    Wait.time(function()
+        PrintStep('Placing available constructions...')
+        Start_PlaceConstructions(oConstructions)
+    end, 3)
+
+    -- Add Gold and plant the first Parsnip.
+    Wait.time(function()
+        PrintStep('Adding gold and planting your first parsnip...')
+        Start_GoldAndParsnip()
+    end, 3.5)
+
+    -- Move all players into the farm.
+    Wait.time(function()
+        PrintStep('Moving you into the farm...')
+        Start_MoveIntoFarm()
+    end, 4.5)
+
+    -- Finish
+    Wait.time(function()
+        broadcastToAll('Game started!', 'Green')
+    end, 5)
+end
+
+--!-----------------------------------------------------------------------------
+--! Setup Steps
+--!-----------------------------------------------------------------------------
+
+-- Delete objects that are no longer needed.
+function Start_DeleteObjects()
+    for _, objectID in ipairs(SV_ID_DeleteOnNewGame) do
+        local obj = getObjectFromGUID(objectID)
+
+        if obj ~= nil then
+            destroyObject(obj)
+        end
+    end
+end
+
+-- Make all players face the center of the table.
+function Start_UpdatePlayerCameras()
+    for _, player in ipairs(Player.getPlayers()) do
+        if util().call('PlayerExists', player.color) then
+            player.lookAt({
+                position = { 0, 0, 0 },
+                pitch = 50,
+                yaw = 0,
+                distance = 80
+            })
+        end
+    end
+end
+
+-- Begin checking the current day's weather.
+function Start_BeginCheckingDayWeather()
+    local weatherBox = getObjectFromGUID(SV_ID_GameObjects.WeatherController)
+
+    Wait.time(function()
+        if data().call('GetCurrentSeason') ~= 'Winter' then
+            local dayDeck = util().call('GetDeck', { category = 'Generic', name = 'Day' })
+
+            if dayDeck ~= nil then
+                local dayCardTags
+
+                if dayDeck.type == 'Deck' then
+                    local DayCards = dayDeck.getObjects()
+                    dayCardTags = dayDeck.getObjects()[#DayCards].tags
+                else
+                    dayCardTags = dayDeck.getTags()
+                end
+
+                if data().call('GetGameOption', 'WeatherEffects') then
+                    if IsTableValue(dayCardTags, 'Rainy Day') then
+                        weatherBox.call('ChangeWeather', 'Rainy')
+                    else
+                        weatherBox.call('ChangeWeather', 'Clear')
+                    end
+                end
+            end
+        end
+    end, 2, -1)
+end
+
+-- Shuffle all decks.
+function Start_ShuffleDecks()
+    for category, decks in pairs(SV_ID_Areas.Decks) do
+        if category ~= 'StartingTools' then
+            for deckName, _ in pairs(decks) do
+                local deck = util().call('GetDeck', { category = category, name = deckName })
+
+                if deck ~= nil then
+                    deck.shuffle()
+                end
+            end
+        end
+    end
+end
+
+-- Fill the Fish Track.
+function Start_FillFishTrack()
+    fishBag = getObjectFromGUID(SV_ID_GameObjects.FishBag)
+
+    for x = 1, 5 do
+        Wait.time(function()
+            y = 6 - x
+            local fish = fishBag.takeObject({
+                position = SV_Coords.FishTrack[y],
+                rotation = { 0, 180, 0 }
+            })
+
+            util().call('CreateButton_TakeThis', fish)
+        end, (x - 1) * 0.15)
+    end
+end
+
+-- Build and place the year deck.
+function Start_BuildSeasonsDeck(years, deckType)
+    -- Possibly merge the extended deck in to the standard deck.
+    if deckType == 'All' then
+        for _, season in ipairs(SV_SeasonsReverse) do
+            local deckPieces = SV_ID_GameObjects.SeasonDecks[season]
+            local extended = getObjectFromGUID(deckPieces.Extended)
+            local standard = getObjectFromGUID(deckPieces.Standard)
+
+            if extended ~= nil then
+                standard.putObject(extended)
+            end
+        end
+    end
+
+    -- Clone the season decks by the number of years.
+    for _, season in ipairs(SV_SeasonsReverse) do
+        local deck = getObjectFromGUID(SV_ID_GameObjects.SeasonDecks[season].Standard)
+
+        for _ = 1, years - 1 do
+            deck.clone({ position = AddVector(deck.getPosition(), { 0, 2, 0 }) })
+        end
+    end
+
+    -- For each year, build the deck.
+    for year = 1, years do
+        Wait.time(function()
+            for i, season in ipairs(SV_SeasonsReverse) do
+                local deckPieces = SV_ID_GameObjects.SeasonDecks[season]
+                local deck = getObjectFromGUID(deckPieces.Standard)
+                local endCard = getObjectFromGUID(deckPieces.EndCard)
+
+                --deck.shuffle()
+
+                Wait.time(function()
+                    -- Cut the standard deck.
+                    local deckTemp = deck.cut(4)[2]
+
+                    -- Add the end card.
+                    local endCardTemp = endCard.clone({
+                        position = AddVector(endCard.getPosition(), { 0, -10, 0 }),
+                        rotation = { 0, 180, 180 },
+                    })
+
+                    deckTemp.putObject(endCardTemp)
+
+                    -- Move the deck to the Seasons Deck area.
+                    deckTemp.setRotation({ 0, 180, 180 })
+                    deckTemp.setPositionSmooth(SV_Coords.SeasonDeck, false, true)
+                end, (i - 1) * 0.15 + 1)
+            end
+        end, (year - 1) * 0.6)
+    end
+
+    -- Delete the remaining cards.
+    Wait.time(function()
+        for _, season in ipairs(SV_SeasonsReverse) do
+            local deckPieces = SV_ID_GameObjects.SeasonDecks[season]
+            local extended = getObjectFromGUID(deckPieces.Extended)
+            local standard = getObjectFromGUID(deckPieces.Standard)
+            local endCard = getObjectFromGUID(deckPieces.EndCard)
+
+            if extended ~= nil then
+                destroyObject(extended)
+            end
+
+            if standard ~= nil then
+                destroyObject(standard)
+            end
+
+            if endCard ~= nil then
+                destroyObject(endCard)
+            end
+        end
+    end, years * 0.6 + 1)
+end
+
+-- Place Grandpa's Goals.
+function Start_PlaceGoals(goalsNumber)
+    for x = 1, goalsNumber do
+        Wait.time(function()
+            local deck = util().call('GetDeck', { category = 'Generic', name = 'Goals' })
+
+            if deck.type == 'Deck' then
+                deck.takeObject({
+                    position = SV_Coords.GrandpasGoals[x],
+                    rotation = { 0, 180, 0 }
+                })
+            else
+                deck.setPositionSmooth(SV_Coords.GrandpasGoals[x])
+                deck.setRotationSmooth({ 0, 180, 0 })
+            end
+        end, (x - 1) * 0.15)
+    end
+end
+
+-- Place Community Center Bundles.
+function Start_PlaceBundles(quantity)
+    for index, _ in ipairs(SV_ID_Areas.Decks.Bundles) do
+        local bundleDeck = util().call('GetDeck', { category = 'Bundles', name = index })
+
+        if bundleDeck ~= nil then
+            Wait.time(function()
+                if quantity == 'all' then
+                    bundleDeck.locked = false
+                    bundleDeck.setPositionSmooth(SV_Coords.Bundles[index])
+                else
+                    bundleDeck.takeObject({ position = SV_Coords.Bundles[index] })
+                end
+            end, (index - 1) * 0.1)
+        end
+    end
+end
+
+-- Place constructions to be built.
+function Start_PlaceConstructions(number)
+    local constructionsBag = getObjectFromGUID(SV_ID_GameObjects.ConstructionsBag)
+
+    for x = 1, number do
+        Wait.time(function()
+            constructionsBag.takeObject({
+                position = SV_Coords.ConstructionShopTiles[x],
+                rotation = { 0, 180, 0 },
+            })
+        end, (x - 1) * 0.15)
+    end
+end
+
+-- Add the initial Gold and plant the first Parsnip.
+function Start_GoldAndParsnip()
+    -- Add Gold
+    actions().call('Do_SpawnGoldValue', 3)
+
+    -- Plant Parsnip
+    getObjectFromGUID(SV_ID_GameObjects.SupplyBags.Crops[1][1]).takeObject({
+        position = SV_Coords.FarmFields[2],
+        rotation = { 0, 180, 0 }
+    })
+end
+
+-- Move the Starting Player token to the first player.
+function Start_StartingPlayer()
+    data().call('SetStartingPlayer')
+    util().call('MoveStartingPlayerToken')
+end
+
+-- Move all players into the farm
+function Start_MoveIntoFarm()
+    for _, player in ipairs(SV_PlayerColors) do
+        if Player[player].seated then
+            util().call('MovePlayerToFarm', player)
+        end
+    end
+end

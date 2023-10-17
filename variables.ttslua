@@ -102,16 +102,6 @@ SV_ID_Areas = {
             -- Boiler Room
             '148860',
         },
-        Seasons = {
-            Spring = 'db9706',
-            SpringEnd = 'a4af53',
-            Summer = 'a2a780',
-            SummerEnd = '6f85fe',
-            Fall = 'c25270',
-            FallEnd = 'aa3fa7',
-            Winter = 'e4c3d2',
-            WinterEnd = 'b8618d',
-        },
         StartingTools = {
             Pickaxe = 'e1db5a',
             Hoe = 'fdabe1',
@@ -243,6 +233,11 @@ SV_ID_GameObjects = {
     ForageableTilesMenu = '6b12f0',
     GameBoard = '5a3add',
     Jukebox = 'a99efd',
+    NewGameOptions = {
+        Mode = '36e765',
+        Cards = '1c0eb5',
+        NewGameButton = 'ec3af3',
+    },
     PlayerBoards = {
         Board = {
             Red = '7ace80',
@@ -262,6 +257,28 @@ SV_ID_GameObjects = {
         Red = '5396b2',
         Blue = 'ce7f3f',
         Green = '67b9b8',
+    },
+    SeasonDecks = {
+        Spring = {
+            Extended = '821b2c',
+            Standard = '1930dc',
+            EndCard = '419bc1',
+        },
+        Summer = {
+            Extended = '6cb346',
+            Standard = '7cab1b',
+            EndCard = '757180',
+        },
+        Fall = {
+            Extended = '5ecf2c',
+            Standard = '948b78',
+            EndCard = '5c6a38',
+        },
+        Winter = {
+            Extended = '03ced6',
+            Standard = '3fc767',
+            EndCard = '1545e4',
+        },
     },
     Shed = 'b5a5eb',
     StartingPlayerToken = 'd323a7',
@@ -388,7 +405,6 @@ SV_Coords = {
         { -11.46, 2.0, 12.77 },
         { -8.95, 2.0, 12.77 },
     },
-    HarvestedCrop = { -7.4, 3, 7.65 },
     PurchasedConstructions = {
         { -29.37, 2, -29.88 },
         { -25.48, 2, -29.87 },
@@ -607,9 +623,9 @@ SV_CameraPositions = {
     },
     SeasonDeck = {
         position = { 0.4, 0, -13 },
-        pitch = 70,
+        pitch = 65,
         yaw = 0,
-        distance = 15,
+        distance = 20,
     },
     SupplyBags = {
         position = { 25, 1, -11 },
@@ -648,6 +664,10 @@ SV_HiddenObjects = {
     'db637c', -- Base Fish Bag
     'ee4b45', -- Hearts Bag
     '2f21a8', -- Gold Bag
+    '8cdcd5', -- Controls - Game Actions
+    '96bf62', -- Controls - Data
+    '2efd7e', -- Controls - Util
+    '79d821', -- Controls - New Game
 }
 
 --!-------------------------------------------------------------------------------
@@ -656,7 +676,6 @@ SV_HiddenObjects = {
 --!-------------------------------------------------------------------------------
 
 SV_LockedObjects = {
-    '89c61a', -- Game controls
     'ef0db6', -- Bundles tray
     '5a3add', -- Game board
     'f35cb4', -- Goals tray
@@ -674,7 +693,6 @@ SV_LockedObjects = {
     'f318d0', -- Epic item card tray
     '6a1bd8', -- Event card tray
     'e63122', -- Mine event card tray
-    'ac0aa5', -- Season cards tray
     '86f61e', -- Mine supply tray
     '887e91', -- Animal supply tray
     '934cfb', -- Spouse pawn tray
@@ -690,10 +708,6 @@ SV_LockedObjects = {
     '9bcd10', -- Player board 2
     'fca070', -- Player board 3
     '4ea8ef', -- Player board 4
-    '906ca6', -- Player discard pile 1
-    '7bb809', -- Player discard pile 2
-    '049f7b', -- Player discard pile 3
-    '5242d5', -- Player discard pile 4
     '29a461', -- Relationships board 1
     'c701d7', -- Relationships board 2
     '65b25d', -- Relationships board 3
@@ -719,4 +733,22 @@ SV_LockedObjects = {
     '720e36', -- Table Extension 2
     '5258dc', -- Table Extension 3
     'a0be3a', -- Table Extension 4
+
+    '8cdcd5', -- Controls - Game Actions
+    '96bf62', -- Controls - Data
+    '2efd7e', -- Controls - Util
+    '79d821', -- Controls - New Game
+}
+
+--!-------------------------------------------------------------------------------
+--! DELETE ON NEW GAME
+--! Used to determine which objects should be deleted when a new game is started.
+--!-------------------------------------------------------------------------------
+
+SV_ID_DeleteOnNewGame = {
+    '64e362', -- New Game Options Tray
+    'ec3af3', -- New Game Trigger
+    '36e765', -- New Game Option: Mode
+    '1c0eb5', -- New Game Option: Cards
+    'e49f18', -- Season Deck Tray
 }
