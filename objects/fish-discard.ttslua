@@ -81,10 +81,13 @@ function Process_RefillFishTrack()
                 RestockFishBag()
             end
 
-            fishBag.takeObject({
+            local fish = fishBag.takeObject({
                 position = SV_Coords.FishTrack[1],
                 rotation = { 0, 180, 0 }
             })
+
+            -- Create button to take the fish tile.
+            util().call('CreateButton_TakeThis', fish)
 
             -- Move the fish tiles along the track.
             if x ~= 1 then
@@ -122,6 +125,7 @@ function onObjectLeaveScriptingZone(zone, obj)
     end
 end
 
+-- Decide what to do when an object enters the Fish Discard container.
 function onObjectEnterContainer(container, obj)
     if container.getGUID() == SV_ID_GameObjects.FishDiscard then
         local object = container.takeObject({
