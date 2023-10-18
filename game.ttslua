@@ -19,6 +19,8 @@ function onLoad(_)
         Setup_CreateWaterCropsButton()
         Setup_SetPlayerBoardSnapPoints()
         Setup_AddHotkeys()
+        Setup_CreateProfessionSelectionButtons()
+        Setup_CreateStartingToolDeckButtons()
 
         Setup_HideObjects()
         Setup_LockObjects()
@@ -26,13 +28,12 @@ function onLoad(_)
         -- Play music.
         if data().call('GetGameOption', 'MusicPlayer') then
             local jukebox = getObjectFromGUID(SV_ID_GameObjects.Jukebox)
-            jukebox.call('playMenu')
-        end
 
-        -- Only if the game is not ongoing.
-        if data().call('GetGameState') == 'Setup' then
-            Setup_CreateProfessionSelectionButtons()
-            Setup_CreateStartingToolDeckButtons()
+            if data().call('GetGameState') == 'Setup' then
+                jukebox.call('playMenu')
+            else
+                jukebox.call('playNow', data().call('GetCurrentSeason'))
+            end
         end
     end, 0.5)
 end

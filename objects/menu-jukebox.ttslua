@@ -48,6 +48,18 @@ function onLoad()
     })
 end
 
+function playNow(season)
+    if season == 'Spring' then
+        playSpring()
+    elseif season == 'Summer' then
+        playSummer()
+    elseif season == 'Fall' then
+        playFall()
+    elseif season == 'Winter' then
+        playWinter()
+    end
+end
+
 function playCautiously(season)
     if Playing then
         if season == 'Spring' then
