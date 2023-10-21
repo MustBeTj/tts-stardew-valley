@@ -264,7 +264,7 @@ function SetCameraPosition(player, location)
         end
     elseif location == 'Shed' then
         -- Go to the shed.
-        local shed = getObjectFromGUID(SV_ID_GameObjects.Shed)
+        local shed = getObjectFromGUID(SV_ID_GameObjects.Constructions.Shed)
 
         if shed then
             player.lookAt({

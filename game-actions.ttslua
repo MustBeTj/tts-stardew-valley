@@ -71,7 +71,7 @@ function Do_BuyConstruction(tile)
         end
 
         -- Add snap point if the construction is a shed.
-        if tile.getGUID() == SV_ID_GameObjects.Shed then
+        if tile.getGUID() == SV_ID_GameObjects.Constructions.Shed then
             tile.setSnapPoints({
                 {
                     position = { 0, 0.5, 0 },
@@ -186,9 +186,16 @@ function Do_PlantCrop(bag, player)
             end
         end
 
+        local rotation = { 0, 180, 0 }
+
+        -- Rotate to quality if the mill is built.
+        if util().call('IsConstructionPurchased', 'Mill') then
+            rotation = { 0, 180, 180 }
+        end
+
         bag.takeObject({
             position = SV_Coords.FarmFields[WaterValue],
-            rotation = { 0, 180, 0 }
+            rotation = rotation
         })
 
         broadcastToAll(string.gsub(bag.getName(), 'Supply: ', '') .. ' seed planted!')

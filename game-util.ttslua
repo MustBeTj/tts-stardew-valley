@@ -196,10 +196,23 @@ function GetShed()
     local constructions = util().call('GetObjectsInArea', SV_ID_Areas.PurchasedConstructionsTray)
 
     for _, construction in pairs(constructions) do
-        if construction.getGUID() == SV_ID_GameObjects.Shed then
+        if construction.getGUID() == SV_ID_GameObjects.Constructions.Shed then
             return construction
         end
     end
+end
+
+-- Check if a construction is already built.
+function IsConstructionPurchased(name)
+    local constructions = util().call('GetObjectsInArea', SV_ID_Areas.PurchasedConstructionsTray)
+
+    for _, construction in pairs(constructions) do
+        if construction.getGUID() == SV_ID_GameObjects.Constructions[name] then
+            return true
+        end
+    end
+
+    return false
 end
 
 --!-----------------------------------------------------------------------------

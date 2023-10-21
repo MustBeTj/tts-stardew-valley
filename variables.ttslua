@@ -215,6 +215,10 @@ SV_ID_GameObjects = {
         },
     },
     ConstructionsBag = '4298d3',
+    Constructions = {
+        Shed = 'b5a5eb',
+        Mill = '72500b',
+    },
     FishBag = '091c69',
     FishDiscard = 'a0380d',
     FishRefillBag = 'db637c',
@@ -316,7 +320,6 @@ SV_ID_GameObjects = {
         },
     },
     SeasonsDeckTray = 'e49f18',
-    Shed = 'b5a5eb',
     StartingPlayerToken = 'd323a7',
     StartingToolDecks = {
         Pickaxe = 'e62c83',
