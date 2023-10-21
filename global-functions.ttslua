@@ -85,3 +85,9 @@ function WaitSome(time)
         coroutine.yield(0)
     end
 end
+
+-- Call a function in sequence.
+function CallSequence(callback, index, delay)
+    delay = delay or 0.15
+    Wait.time(callback, (index - 1) * delay)
+end
