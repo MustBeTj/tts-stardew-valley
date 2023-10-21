@@ -122,8 +122,6 @@ SV_ID_Areas = {
         '95d86c', -- Field 4
         '4de168', -- Field 5
     },
-    -- The queue of fish to be discarded (2 rightmost fish).
-    FishDiscardQueue = '65c545',
     FishTrack = {
         '5cfec9', -- Fish 1
         '4653ec', -- Fish 2
