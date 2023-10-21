@@ -748,5 +748,4 @@ SV_ID_DeleteOnNewGame = {
     'ec3af3', -- New Game Trigger
     '36e765', -- New Game Option: Mode
     '1c0eb5', -- New Game Option: Cards
-    'e49f18', -- Season Deck Tray
 }

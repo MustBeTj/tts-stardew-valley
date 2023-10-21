@@ -263,28 +263,6 @@ function Start_BuildSeasonsDeck(years, deckType)
             end
         end, (year - 1) * 0.6)
     end
-
-    -- Delete the remaining cards.
-    Wait.time(function()
-        for _, season in ipairs(SV_SeasonsReverse) do
-            local deckPieces = SV_ID_GameObjects.SeasonDecks[season]
-            local extended = getObjectFromGUID(deckPieces.Extended)
-            local standard = getObjectFromGUID(deckPieces.Standard)
-            local endCard = getObjectFromGUID(deckPieces.EndCard)
-
-            if extended ~= nil then
-                destroyObject(extended)
-            end
-
-            if standard ~= nil then
-                destroyObject(standard)
-            end
-
-            if endCard ~= nil then
-                destroyObject(endCard)
-            end
-        end
-    end, years * 0.6 + 1)
 end
 
 -- Place Grandpa's Goals.
