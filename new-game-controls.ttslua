@@ -242,7 +242,7 @@ function Start_BuildSeasonsDeck(years, deckType)
                 local deck = getObjectFromGUID(deckPieces.Standard)
                 local endCard = getObjectFromGUID(deckPieces.EndCard)
 
-                --deck.shuffle()
+                deck.shuffle()
 
                 Wait.time(function()
                     -- Cut the standard deck.
