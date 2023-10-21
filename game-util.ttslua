@@ -91,6 +91,19 @@ function GetObjectsInArea(area)
     return getObjectFromGUID(area).getObjects()
 end
 
+-- Get the list of objects in the specified areas.
+function GetObjectsInManyAreas(areas)
+    local objects = {}
+
+    for _, area in pairs(areas) do
+        for _, obj in pairs(util().call('GetObjectsInArea', area)) do
+            table.insert(objects, obj)
+        end
+    end
+
+    return objects
+end
+
 -- Get the list of resources in the specified area.
 function GetResourcesInArea(area)
     local objects = GetObjectsInArea(area)
