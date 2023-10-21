@@ -37,6 +37,47 @@ function ClearGameLighting()
     Lighting.apply()
 end
 
+-- Get a "New Game" option.
+function GetNewGameOption(params)
+    local option = params.option
+    local default = params.default or nil
+
+    -- Get the objects in the specified area.
+    local objects = util().call('GetObjectsInArea', SV_ID_Areas.NewGameOptions[option])
+
+    if #objects == 0 then
+        -- There are no objects in the area. Return the default value.
+        return default
+    end
+
+    -- Find the object with the highest priority.
+    local selectedOption
+
+    for _, obj in pairs(objects) do
+        if obj.hasTag('GameSetupCard') then
+            if obj.type == 'Card' then
+                selectedOption = obj.getGUID()
+            elseif obj.type == 'Deck' then
+                selectedOption = obj.getObjects()[1].guid
+            end
+        end
+    end
+
+    if not selectedOption then
+        -- There are no valid objects in the area. Return the default value.
+        return default
+    end
+
+    -- Find the selected option value.
+    local possibleOptions = SV_ID_GameObjects.NewGameOptions[option]
+
+    for _, possibleOption in pairs(possibleOptions) do
+        if selectedOption == possibleOption[2] then
+            return possibleOption[1]
+        end
+    end
+end
+
 --!-----------------------------------------------------------------------------
 --! General Utilities
 --!-----------------------------------------------------------------------------
@@ -333,7 +374,7 @@ function MoveStartingPlayerToken()
     if startingPlayer then
         startingPlayerToken.setPositionSmooth(SV_Coords.StartingPlayerTokens[startingPlayer], false)
     else
-        startingPlayerToken.setPositionSmooth({0, 3, -40}, false)
+        startingPlayerToken.setPositionSmooth({ 0, 3, -40 }, false)
     end
 end
 

@@ -3,6 +3,7 @@ require('global-functions')
 
 function onLoad()
     if data().call('GetGameState') ~= 'Ongoing' then
+        -- Create a button to start a new game.
         local newGameTrigger = getObjectFromGUID(SV_ID_GameObjects.NewGameOptions.NewGameButton)
 
         newGameTrigger.createButton({
@@ -14,6 +15,36 @@ function onLoad()
             color = { 0, 0, 0, 0 },
             tooltip = 'Start a new game',
         })
+
+        -- Create a button to randomize the game options.
+        local newGameOptionsTray = getObjectFromGUID(SV_ID_GameObjects.NewGameOptions.Tray)
+
+        newGameOptionsTray.createButton({
+            click_function = 'RandomizeGameOptions',
+            function_owner = self,
+            position = { 0, 0.1, 1.2 },
+            width = 400,
+            height = 90,
+            color = { 0, 0, 0, 1 },
+            font_color = { 1, 1, 1, 1 },
+            font_size = 60,
+            label = 'Randomize',
+            tooltip = 'Randomize the game options',
+        })
+    end
+end
+
+-- Randomizes the game options.
+function RandomizeGameOptions()
+    for _, areaID in pairs(SV_ID_Areas.NewGameOptions) do
+        for _, object in ipairs(util().call('GetObjectsInArea', areaID)) do
+            if object.hasTag('GameSetupCard') then
+                if object.type == 'Deck' then
+                    object.shuffle()
+                end
+                break
+            end
+        end
     end
 end
 
@@ -24,30 +55,19 @@ end
 
 -- Starts a new game.
 function NewGame()
-    -- Get the game mode and card set.
-    local gameOptionMode = util().call('IsObjectFaceUp', getObjectFromGUID(SV_ID_GameObjects.NewGameOptions.Mode)) and 'Standard' or 'Journey'
-    local gameOptionCards = util().call('IsObjectFaceUp', getObjectFromGUID(SV_ID_GameObjects.NewGameOptions.Cards)) and 'Standard' or 'All'
-
-    -- Determine the game options before starting the game.
-    local oGoals
-    local oBundles
-    local oConstructions
-    local oYears
-
-    if gameOptionMode == 'Standard' then
-        oGoals = 4
-        oBundles = 'standard'
-        oConstructions = 2
-        oYears = 1
-    else
-        oGoals = 8 -- All
-        oBundles = 'all'
-        oConstructions = 7 -- All
-        oYears = 10
-    end
+    -- Get the game options.
+    local oDaysPerSeason = util().call('GetNewGameOption', { option = 'DaysPerSeason', default = 4 })
+    local oGrandpasGoals = util().call('GetNewGameOption', { option = 'GrandpasGoals', default = 4 })
+    local oBundles = util().call('GetNewGameOption', { option = 'Bundles', default = 6 })
+    local oConstructions = util().call('GetNewGameOption', { option = 'Constructions', default = 2 })
+    local oDeckType = util().call('GetNewGameOption', { option = 'DeckType', default = 'Standard' })
+    local oYears = util().call('GetNewGameOption', { option = 'Years', default = 1 })
 
     -- Begin setup.
     data().call('SetGameState', 'Ongoing')
+
+    -- Hide the new game button from camera controls.
+    Global.UI.hide('newGameButton')
 
     -- Delete objects that are no longer needed.
     Start_DeleteObjects()
@@ -80,13 +100,13 @@ function NewGame()
     -- Build and place the Seasons Deck.
     Wait.time(function()
         PrintStep('Building the seasons deck...')
-        Start_BuildSeasonsDeck(oYears, gameOptionCards)
+        Start_BuildSeasonsDeck(oDeckType, oDaysPerSeason, oYears)
     end, 2)
 
     -- Place Grandpa's Goals.
     Wait.time(function()
         PrintStep("Placing grandpa's goals...")
-        Start_PlaceGoals(oGoals)
+        Start_PlaceGoals(oGrandpasGoals)
     end, 2.5)
 
     -- Place Community Center Bundles.
@@ -125,13 +145,27 @@ end
 
 -- Delete objects that are no longer needed.
 function Start_DeleteObjects()
-    for _, objectID in ipairs(SV_ID_DeleteOnNewGame) do
-        local obj = getObjectFromGUID(objectID)
+    -- Delete new game option decks.
+    for _, areaID in pairs(SV_ID_Areas.NewGameOptions) do
+        local objects = util().call('GetObjectsInArea', areaID)
 
-        if obj ~= nil then
-            destroyObject(obj)
+        for _, obj in ipairs(objects) do
+            if obj.hasTag('GameSetupCard') then
+                destroyObject(obj)
+            end
         end
     end
+
+    -- Delete objects that are no longer needed.
+    Wait.time(function()
+        for _, objectID in ipairs(SV_ID_DeleteOnNewGame) do
+            local obj = getObjectFromGUID(objectID)
+
+            if obj ~= nil then
+                destroyObject(obj)
+            end
+        end
+    end, 0.25)
 end
 
 -- Make all players face the center of the table.
@@ -211,9 +245,9 @@ function Start_FillFishTrack()
 end
 
 -- Build and place the year deck.
-function Start_BuildSeasonsDeck(years, deckType)
+function Start_BuildSeasonsDeck(deckType, daysPerSeason, years)
     -- Possibly merge the extended deck in to the standard deck.
-    if deckType == 'All' then
+    if deckType == 'Extended' then
         for _, season in ipairs(SV_SeasonsReverse) do
             local deckPieces = SV_ID_GameObjects.SeasonDecks[season]
             local extended = getObjectFromGUID(deckPieces.Extended)
@@ -229,7 +263,7 @@ function Start_BuildSeasonsDeck(years, deckType)
     for _, season in ipairs(SV_SeasonsReverse) do
         local deck = getObjectFromGUID(SV_ID_GameObjects.SeasonDecks[season].Standard)
 
-        for _ = 1, years - 1 do
+        for _ = 1, (years + 1) - 1 do
             deck.clone({ position = AddVector(deck.getPosition(), { 0, 2, 0 }) })
         end
     end
@@ -246,7 +280,7 @@ function Start_BuildSeasonsDeck(years, deckType)
 
                 Wait.time(function()
                     -- Cut the standard deck.
-                    local deckTemp = deck.cut(4)[2]
+                    local deckTemp = deck.cut(daysPerSeason)[2]
 
                     -- Add the end card.
                     local endCardTemp = endCard.clone({
@@ -286,19 +320,26 @@ end
 
 -- Place Community Center Bundles.
 function Start_PlaceBundles(quantity)
-    for index, _ in ipairs(SV_ID_Areas.Decks.Bundles) do
-        local bundleDeck = util().call('GetDeck', { category = 'Bundles', name = index })
+    local bundlesList = {}
 
-        if bundleDeck ~= nil then
-            Wait.time(function()
-                if quantity == 'all' then
-                    bundleDeck.locked = false
-                    bundleDeck.setPositionSmooth(SV_Coords.Bundles[index])
-                else
-                    bundleDeck.takeObject({ position = SV_Coords.Bundles[index] })
-                end
-            end, (index - 1) * 0.1)
+    -- Create a list of bundles to place.
+    while (#bundlesList < quantity) do
+        local n = math.random(1, 6)
+
+        if not IsTableValue(bundlesList, n) then
+            table.insert(bundlesList, #bundlesList + 1, n)
         end
+    end
+
+    -- Place the bundles.
+    for i, index in ipairs(bundlesList) do
+        CallSequence(function()
+            local bundleDeck = util().call('GetDeck', { category = 'Bundles', name = index })
+
+            if bundleDeck ~= nil then
+                bundleDeck.takeObject({ position = SV_Coords.Bundles[index] })
+            end
+        end, i)
     end
 end
 

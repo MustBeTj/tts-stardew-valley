@@ -133,6 +133,14 @@ SV_ID_Areas = {
     GrandpasGoals = 'f4e6d0',
     -- Mineral supply tray (right side of the board)
     MineralSupplyTray = 'be2fe5',
+    NewGameOptions = {
+        DaysPerSeason = '07a050',
+        GrandpasGoals = '3932e1',
+        Bundles = '635881',
+        Constructions = '536c65',
+        DeckType = '78c933',
+        Years = '937eb9',
+    },
     PlayerBoards = {
         StartingPlayerToken = {
             Red = 'a0d09a',
@@ -232,9 +240,38 @@ SV_ID_GameObjects = {
     GameBoard = '5a3add',
     Jukebox = 'a99efd',
     NewGameOptions = {
-        Mode = '36e765',
-        Cards = '1c0eb5',
-        NewGameButton = 'ec3af3',
+        Tray = '5b36c2',
+        DaysPerSeason = {
+            { 2, 'd82a9d' },
+            { 4, '7aab41' },
+            { 8, 'ae6ce1' },
+        },
+        GrandpasGoals = {
+            { 2, '67b418' },
+            { 4, 'e1a4ba' },
+            { 8, 'cddfdf' },
+        },
+        Bundles = {
+            { 2, '7562f6' },
+            { 4, '7611a1' },
+            { 6, '1ac06f' },
+        },
+        Constructions = {
+            { 2, '0fae8f' },
+            { 4, '34a020' },
+            { 7, '294621' },
+        },
+        DeckType = {
+            { 'Standard', '234319' },
+            { 'Extended', '3d24af' },
+        },
+        Years = {
+            { 1, 'e6f180' },
+            { 2, '36c532' },
+            { 3, 'bec7fc' },
+            { 10, '27b2fb' },
+        },
+        NewGameButton = '977b70',
     },
     PlayerBoards = {
         Board = {
@@ -442,10 +479,10 @@ SV_Coords = {
         Yellow = { -10.43, 2, 6.27 },
     },
     PlayerPawnsInBoard = {
-        Red = {-46.73, 0.83, -38.15},
-        Green = {-15.73, 0.83, -38.05},
-        Blue = {15.71, 0.83, -38.04},
-        Yellow = {46.34, 0.83, -38.08},
+        Red = { -46.73, 0.83, -38.15 },
+        Green = { -15.73, 0.83, -38.05 },
+        Blue = { 15.71, 0.83, -38.04 },
+        Yellow = { 46.34, 0.83, -38.08 },
     },
     PlayerStartingTools = {
         Red = { -49.15, 1.3, -42.45 },
@@ -601,6 +638,12 @@ SV_CameraPositions = {
         yaw = 0,
         distance = 20,
     },
+    NewGame = {
+        position = { 0.00, 0.96, 31.68 },
+        pitch = 70,
+        yaw = 0,
+        distance = 15,
+    },
     Options = {
         position = { 38, 1.4, -24 },
         pitch = 70,
@@ -713,6 +756,8 @@ SV_LockedObjects = {
     'ed5fb5', -- Weather Box
     'c44be6', -- Game Options Tray
     'e49f18', -- Season Decks Tray
+    '5b36c2', -- New Game Options Tray
+    '977b70', -- New Game Button
 
     'bdf4d4', -- Base Spring Forage Bag
     'd03e07', -- Base Spring Trees Bag
@@ -744,8 +789,24 @@ SV_LockedObjects = {
 --!-------------------------------------------------------------------------------
 
 SV_ID_DeleteOnNewGame = {
-    '64e362', -- New Game Options Tray
-    'ec3af3', -- New Game Trigger
-    '36e765', -- New Game Option: Mode
-    '1c0eb5', -- New Game Option: Cards
+    'd82a9d', -- New Game Option: 2 Days Per Season
+    '7aab41', -- New Game Option: 4 Days Per Season
+    'ae6ce1', -- New Game Option: 8 Days Per Season
+    '67b418', -- New Game Option: 2 Grandpa's Goals
+    'e1a4ba', -- New Game Option: 4 Grandpa's Goals
+    'cddfdf', -- New Game Option: 8 Grandpa's Goals
+    '7562f6', -- New Game Option: 2 Bundles
+    '7611a1', -- New Game Option: 4 Bundles
+    '1ac06f', -- New Game Option: 6 Bundles
+    '0fae8f', -- New Game Option: 2 Constructions
+    '34a020', -- New Game Option: 4 Constructions
+    '294621', -- New Game Option: 7 Constructions
+    '234319', -- New Game Option: Standard Deck
+    '3d24af', -- New Game Option: Extended Deck
+    'e6f180', -- New Game Option: 1 Year
+    '36c532', -- New Game Option: 2 Years
+    'bec7fc', -- New Game Option: 3 Years
+    '27b2fb', -- New Game Option: 10 Years
+    '5b36c2', -- New Game Options Tray
+    '977b70', -- New Game Button
 }

@@ -42,8 +42,10 @@
             <Button onClick="SetCameraPosition(Museum)" text="Museum"/>
             <Button onClick="SetCameraPosition(SupplyBags)" text="Supply Bags"/>
             <Button onClick="SetCameraPosition(Shop)" text="Shop"/>
+            <Text width="100%" color="rgb(1,1,1)" flexibleWidth="100">------</Text>
             <Button onClick="SetCameraPosition(RuleBook)" text="Rule Book" color="rgb(0.8, 0.8, 0.8)"/>
             <Button onClick="SetCameraPosition(Options)" text="Game Options" color="rgb(0.8, 0.8, 0.8)"/>
+            <Button onClick="SetCameraPosition(NewGame)" text="New Game" color="rgb(0.7, 1, 0.7)" id="newGameButton"/>
         </VerticalLayout>
     </Panel>
 </Panel>
