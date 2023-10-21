@@ -260,12 +260,14 @@ function Start_BuildSeasonsDeck(deckType, daysPerSeason, years)
     end
 
     -- Clone the season decks by the number of years.
+    local yearsMultiplier = deckType == 'Standard' and 2 or 1
+
     for _, season in ipairs(SV_SeasonsReverse) do
         local deck = getObjectFromGUID(SV_ID_GameObjects.SeasonDecks[season].Standard)
         local mainClone = deck.clone({ position = AddVector(deck.getPosition(), { 0, 4, 0 }) })
         mainClone.locked = true
 
-        for _ = 1, (years + 1) - 1 do
+        for _ = 1, years * yearsMultiplier do
             local newClone = mainClone.clone({ position = AddVector(deck.getPosition(), { 0, -1, 0 }) })
             newClone.locked = false
             deck.putObject(newClone)
