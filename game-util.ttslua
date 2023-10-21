@@ -74,19 +74,6 @@ function GetButton(obj)
     end
 end
 
--- Destroy all planted crops.
-function DestroyPlantedCrops()
-    for _, areaID in pairs(SV_ID_Areas.FarmFields) do
-        local area = getObjectFromGUID(areaID)
-
-        for _, obj in pairs(area.getObjects()) do
-            if obj.hasTag('Crop') then
-                destroyObject(obj)
-            end
-        end
-    end
-end
-
 -- Disable a button on the specified object.
 function DisableButton(obj)
     if obj.getButtons() then

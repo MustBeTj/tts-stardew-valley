@@ -49,7 +49,7 @@ function SetSpring(_, player)
         return
     end
 
-    Player[player].showConfirmDialog('Are you sure you want to change the season to Spring? This will replace the forageables on the board and destroy all planted crops.', function()
+    Player[player].showConfirmDialog('Are you ready for Spring?', function()
         actions().call('Do_SetCurrentSeason', 'Spring')
     end)
 end
@@ -60,7 +60,7 @@ function SetSummer(_, player)
         return
     end
 
-    Player[player].showConfirmDialog('Are you sure you want to change the season to Summer? This will replace the forageables on the board and destroy all planted crops.', function()
+    Player[player].showConfirmDialog('Are you ready for Summer?', function()
         actions().call('Do_SetCurrentSeason', 'Summer')
     end)
 end
@@ -71,7 +71,7 @@ function SetFall(_, player)
         return
     end
 
-    Player[player].showConfirmDialog('Are you sure you want to change the season to Fall? This will replace the forageables on the board and destroy all planted crops.', function()
+    Player[player].showConfirmDialog('Are you ready for Fall?', function()
         actions().call('Do_SetCurrentSeason', 'Fall')
     end)
 end
@@ -82,7 +82,7 @@ function SetWinter(_, player)
         return
     end
 
-    Player[player].showConfirmDialog('Are you sure you want to change the season to Winter? This will replace the forageables on the board and destroy all planted crops.', function()
+    Player[player].showConfirmDialog('Are you ready for Winter?', function()
         actions().call('Do_SetCurrentSeason', 'Winter')
     end)
 end
