@@ -712,6 +712,7 @@ SV_LockedObjects = {
     '23814b', -- Relationships board 4
     'ed5fb5', -- Weather Box
     'c44be6', -- Game Options Tray
+    'e49f18', -- Season Decks Tray
 
     'bdf4d4', -- Base Spring Forage Bag
     'd03e07', -- Base Spring Trees Bag
