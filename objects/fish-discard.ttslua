@@ -20,10 +20,8 @@ function DiscardFish()
     if not Locked then
         Locked = true
 
-        for _, fish in ipairs(util().call('GetObjectsInArea', SV_ID_Areas.FishDiscardQueue)) do
-            if fish.hasTag('Legend') then
-                getObjectFromGUID(SV_ID_GameObjects.FishBag).putObject(fish)
-            else
+        for i = 4, 5 do
+            for _, fish in ipairs(util().call('GetObjectsInArea', SV_ID_Areas.FishTrack[i])) do
                 getObjectFromGUID(SV_ID_GameObjects.FishDiscard).putObject(fish)
             end
         end
@@ -58,19 +56,13 @@ function Process_RefillFishTrack()
     end
 
     -- Set the position of the fish along the track.
-    local timerIndex = 0
-
     for i = 1, 5 do
         local ri = 6 - i
 
         if activeFish[i] ~= nil then
-            CallSequence(function()
-                if activeFish[i].position ~= ri then
-                    activeFish[i].fish.setPositionSmooth(SV_Coords.FishTrack[ri], false)
-                end
-            end, timerIndex)
-
-            timerIndex = timerIndex + 1
+            if activeFish[i].position ~= ri then
+                activeFish[i].fish.setPositionSmooth(SV_Coords.FishTrack[ri], false)
+            end
         end
     end
 
@@ -106,7 +98,7 @@ function onObjectLeaveScriptingZone(zone, obj)
     if (obj.hasTag('Fish') and Locked == false) then
         for x = 1, 5 do
             if zone.getGUID() == SV_ID_Areas.FishTrack[x] then
-                RefillFishTrack(6)
+                RefillFishTrack(1)
                 break
             end
         end
@@ -116,27 +108,21 @@ end
 -- Decide what to do when an object enters the Fish Discard container.
 function onObjectEnterContainer(container, obj)
     if container.getGUID() == SV_ID_GameObjects.FishDiscard then
+        if obj.hasTag('Fish') and not obj.hasTag('Legend') then
+            -- If it's a normal fish, do nothing.
+            return
+        end
+
+        -- Take the object out of the container.
         local object = container.takeObject({
             guid = obj.getGUID(),
-            position = AddVector(container.getPosition(), { 0, 1, -4 }),
+            position = AddVector(container.getPosition(), { -5.8, 2, -3.5 }),
             rotation = { 0, 180, 0 },
         })
 
-        -- If it's a normal fish, destroy it.
-        if object.hasTag('Fish') and not object.hasTag('Legend') then
-            destroyObject(object)
-        else
-            object.highlightOn('Red', 2)
-
-            Wait.time(function()
-                if object.hasTag('Fish') then
-                    -- If it's a legend fish, put it in the Fish Bag.
-                    getObjectFromGUID(SV_ID_GameObjects.FishBag).putObject(object)
-                else
-                    -- If not, put it back on the board.
-                    object.setPositionSmooth(AddVector(container.getPosition(), { -5.8, 2, -3.5 }))
-                end
-            end, 0.5)
+        if object.hasTag('Fish') and object.hasTag('Legend') then
+            -- If it's a legend fish, put it in the Fish Bag.
+            getObjectFromGUID(SV_ID_GameObjects.FishBag).putObject(object)
         end
     end
 end
