@@ -32,34 +32,6 @@ function DiscardFish()
     end
 end
 
--- Restocks the Fish Bag.
--- Used when the fish bag is empty. Takes all fish from the infinite bag and puts them in the main fish bag.
-function RestockFishBag()
-    local fishBag = getObjectFromGUID(SV_ID_GameObjects.FishBag)
-    local infiniteBag = getObjectFromGUID(SV_ID_GameObjects.FishRefillBag)
-
-    local restockBag = infiniteBag.takeObject({
-        position = AddVector(infiniteBag.getPosition(), { 0, -3, 0 }),
-        rotation = { 0, 180, 0 },
-    })
-
-    restockBag.setColorTint({ 0, 0, 0, 0 })
-    restockBag.interactable = false
-
-    Wait.time(function()
-        while #restockBag.getObjects() > 0 do
-            fishBag.putObject(restockBag.takeObject())
-        end
-
-        Wait.time(function()
-            destroyObject(restockBag)
-
-            -- Refill the Fish Track after the bag is restocked.
-            RefillFishTrack(0.5)
-        end, 0.5)
-    end, 0.5)
-end
-
 -- Starts the coroutine to refill the Fish Track.
 -- We need a coroutine because we need to wait for the fish tiles to be moved along the track.
 function RefillFishTrack(waitTime)
@@ -70,37 +42,53 @@ end
 -- Refills the Fish Track.
 -- Each coroutine will call this function to refill the Fish Track.
 function Process_RefillFishTrack()
+    -- Get the active fish tiles, from right to left.
+    local activeFish = {}
+
+    for i = 1, 5 do
+        local ri = 6 - i
+        local fishInArea = util().call('GetObjectsInArea', SV_ID_Areas.FishTrack[ri])
+
+        if #fishInArea > 0 then
+            table.insert(activeFish, {
+                fish = fishInArea[1],
+                position = ri
+            })
+        end
+    end
+
+    -- Set the position of the fish along the track.
+    local timerIndex = 0
+
+    for i = 1, 5 do
+        local ri = 6 - i
+
+        if activeFish[i] ~= nil then
+            CallSequence(function()
+                if activeFish[i].position ~= ri then
+                    activeFish[i].fish.setPositionSmooth(SV_Coords.FishTrack[ri], false)
+                end
+            end, timerIndex)
+
+            timerIndex = timerIndex + 1
+        end
+    end
+
+    -- Refill the track.
     local fishBag = getObjectFromGUID(SV_ID_GameObjects.FishBag)
+    local remainingFish = 5 - #activeFish
 
-    for x = 1, 5 do
-        local fishInArea = util().call('GetObjectsInArea', SV_ID_Areas.FishTrack[x])
+    for i = 1, remainingFish do
+        local ri = remainingFish - i + 1
 
-        if #fishInArea == 0 then
-            -- Refill the Fish Bag if it's almost empty.
-            if #fishBag.getObjects() < 7 then
-                RestockFishBag()
-            end
-
+        if #fishBag.getObjects() > 0 then
             local fish = fishBag.takeObject({
-                position = SV_Coords.FishTrack[1],
+                position = SV_Coords.FishTrack[ri],
                 rotation = { 0, 180, 0 }
             })
 
             -- Create button to take the fish tile.
             util().call('CreateButton_TakeThis', fish)
-
-            -- Move the fish tiles along the track.
-            if x ~= 1 then
-                for y = 1, x - 1 do
-                    local nextFish = util().call('GetObjectsInArea', SV_ID_Areas.FishTrack[y])
-
-                    if #nextFish ~= 0 then
-                        nextFish[1].setPositionSmooth(SV_Coords.FishTrack[y + 1])
-                    end
-                end
-            end
-
-            WaitSome(0.85)
         end
     end
 
