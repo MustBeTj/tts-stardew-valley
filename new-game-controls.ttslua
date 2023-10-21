@@ -262,41 +262,74 @@ function Start_BuildSeasonsDeck(deckType, daysPerSeason, years)
     -- Clone the season decks by the number of years.
     for _, season in ipairs(SV_SeasonsReverse) do
         local deck = getObjectFromGUID(SV_ID_GameObjects.SeasonDecks[season].Standard)
+        local mainClone = deck.clone({ position = AddVector(deck.getPosition(), { 0, 4, 0 }) })
+        mainClone.locked = true
 
         for _ = 1, (years + 1) - 1 do
-            deck.clone({ position = AddVector(deck.getPosition(), { 0, 2, 0 }) })
+            local newClone = mainClone.clone({ position = AddVector(deck.getPosition(), { 0, -1, 0 }) })
+            newClone.locked = false
+            deck.putObject(newClone)
         end
+
+        destroyObject(mainClone)
     end
 
     -- For each year, build the deck.
-    for year = 1, years do
-        Wait.time(function()
-            for i, season in ipairs(SV_SeasonsReverse) do
-                local deckPieces = SV_ID_GameObjects.SeasonDecks[season]
-                local deck = getObjectFromGUID(deckPieces.Standard)
-                local endCard = getObjectFromGUID(deckPieces.EndCard)
+    Wait.time(function()
+        for year = 1, years do
+            Wait.time(function()
+                for i, season in ipairs(SV_SeasonsReverse) do
+                    local deckPieces = SV_ID_GameObjects.SeasonDecks[season]
+                    local deck = getObjectFromGUID(deckPieces.Standard)
+                    local endCard = getObjectFromGUID(deckPieces.EndCard)
 
-                deck.shuffle()
+                    deck.shuffle()
 
-                Wait.time(function()
-                    -- Cut the standard deck.
-                    local deckTemp = deck.cut(daysPerSeason)[2]
+                    Wait.time(function()
+                        -- Cut the standard deck.
+                        local deckTemp = deck.cut(daysPerSeason)[2]
 
-                    -- Add the end card.
-                    local endCardTemp = endCard.clone({
-                        position = AddVector(endCard.getPosition(), { 0, -10, 0 }),
-                        rotation = { 0, 180, 180 },
-                    })
+                        -- Add the end card.
+                        local endCardTemp = endCard.clone({
+                            position = AddVector(endCard.getPosition(), { 0, -10, 0 }),
+                            rotation = { 0, 180, 180 },
+                        })
 
-                    deckTemp.putObject(endCardTemp)
+                        deckTemp.putObject(endCardTemp)
 
-                    -- Move the deck to the Seasons Deck area.
-                    deckTemp.setRotation({ 0, 180, 180 })
-                    deckTemp.setPositionSmooth(SV_Coords.SeasonDeck, false, true)
-                end, (i - 1) * 0.15 + 1)
+                        -- Move the deck to the Seasons Deck area.
+                        deckTemp.setRotation({ 0, 180, 180 })
+                        deckTemp.setPositionSmooth(SV_Coords.SeasonDeck, false, true)
+                    end, (i - 1) * 0.15 + 1)
+                end
+            end, (year - 1) * 0.6)
+        end
+    end, 1)
+
+    -- Delete the remaining cards.
+    Wait.time(function()
+        for _, season in ipairs(SV_SeasonsReverse) do
+            local deckPieces = SV_ID_GameObjects.SeasonDecks[season]
+            local extended = getObjectFromGUID(deckPieces.Extended)
+            local standard = getObjectFromGUID(deckPieces.Standard)
+            local endCard = getObjectFromGUID(deckPieces.EndCard)
+
+            if extended ~= nil then
+                destroyObject(extended)
             end
-        end, (year - 1) * 0.6)
-    end
+
+            if standard ~= nil then
+                destroyObject(standard)
+            end
+
+            if endCard ~= nil then
+                destroyObject(endCard)
+            end
+        end
+
+        -- Delete the seasons deck tray.
+        destroyObject(getObjectFromGUID(SV_ID_GameObjects.SeasonsDeckTray))
+    end, years * 0.6 + 3)
 end
 
 -- Place Grandpa's Goals.

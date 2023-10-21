@@ -315,6 +315,7 @@ SV_ID_GameObjects = {
             EndCard = '1545e4',
         },
     },
+    SeasonsDeckTray = 'e49f18',
     Shed = 'b5a5eb',
     StartingPlayerToken = 'd323a7',
     StartingToolDecks = {
