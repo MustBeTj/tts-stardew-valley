@@ -59,8 +59,8 @@ function Setup_CreateResourceBagButtons()
         bag.createButton({
             click_function = 'Do_TakeResourceFromBag',
             function_owner = actions(),
-            position = { -0.7, 0.2, 0.7 },
-            scale = { 2, 2, 2 },
+            position = { -0.65, 0.2, 0.65 },
+            scale = { 3, 3, 3 },
             color = { 0, 0.5, 1, 0.8 },
             tooltip = 'Single click to put this resource in your inventory'
         })
@@ -82,9 +82,9 @@ function Setup_CreateCropBagButtons()
         getObjectFromGUID(bag).createButton({
             click_function = 'Do_PlantCrop',
             function_owner = actions(),
-            position = { -0.611, 0.2, 0.611 },
-            scale = { 2, 2, 2 },
-            color = { 0, 0.5, 1, 0.68 },
+            position = { -0.65, 0.2, 0.65 },
+            scale = { 3, 3, 3 },
+            color = { 0, 0.5, 1, 0.75 },
             tooltip = 'Single click to plant this crop in the field'
         })
     end
@@ -187,9 +187,9 @@ function Setup_CreateWaterCropsButton()
     getObjectFromGUID(SV_ID_GameObjects.GameBoard).createButton({
         click_function = 'Do_WaterCrops',
         function_owner = actions(),
-        position = { -0.276, 0.2, -0.07 },
-        scale = { 0.2, 0.2, 0.2 },
-        color = { 0, 0.5, 1, 0.65 },
+        position = { -0.275, 0.2, -0.078 },
+        scale = { 0.35, 0.35, 0.35 },
+        color = { 0, 0.5, 1, 0.7 },
         tooltip = 'Click to water all crops'
     })
 end

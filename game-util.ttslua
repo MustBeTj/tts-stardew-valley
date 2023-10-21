@@ -226,8 +226,8 @@ function CreateButton_BuyAnimal(obj)
         obj.createButton({
             click_function = 'Do_BuyAnimal',
             function_owner = actions(),
-            position = { -0.63, 0.2, 0.67 },
-            scale = { 2, 2, 2 },
+            position = { -0.65, 0.2, 0.65 },
+            scale = { 3, 3, 3 },
             color = { 0, 0.5, 1, 0.68 },
             tooltip = 'Single click to buy this animal'
         })
@@ -240,8 +240,8 @@ function CreateButton_BuyConstruction(obj)
         obj.createButton({
             click_function = 'Do_BuyConstruction',
             function_owner = actions(),
-            position = { -0.44, 0.2, 0.74 },
-            scale = { 2, 2, 2 },
+            position = { -0.65, 0.2, 0.65 },
+            scale = { 3, 3, 3 },
             color = { 0, 0.5, 1, 0.68 },
             tooltip = 'Single click to buy this construction'
         })
@@ -269,8 +269,8 @@ function CreateButton_TakeThis(obj)
         obj.createButton({
             click_function = 'Do_TakeThis',
             function_owner = actions(),
-            position = { -0.7, 0.2, 0.7 },
-            scale = { 2, 2, 2 },
+            position = { -0.65, 0.2, 0.65 },
+            scale = { 3, 3, 3 },
             color = { 0, 0.5, 1, 0.68 },
             tooltip = 'Take this resource'
         })

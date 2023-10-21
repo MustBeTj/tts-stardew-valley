@@ -12,7 +12,6 @@
     >
         <HorizontalLayout>
             <VerticalLayout id="mainCameraControlsPanel">
-                <Text color="rgb(1,1,1)" flexibleWidth="100">Camera</Text>
                 <Button onClick="SetCameraPosition(Table)" text="Table"/>
                 <Button onClick="SetCameraPosition(SeasonDeck)" text="Season Deck" color="rgb(1, 0.75, 0.85)"/>
                 <Button onClick="SetCameraPosition(Bank)" text="Bank" color="rgb(1, 0.95, 0.55)"/>
@@ -36,6 +35,7 @@
 
     <Panel
             id="extraCameraControls"
+            padding="4"
             width="150"
             height="370"
             color="rgba(0,0,0,0.8)"
@@ -47,7 +47,6 @@
             <Button
                     id="extraCameraControlsToggle"
                     onClick="ToggleCameraControls(Extra)"
-                    padding="4"
                     flexibleWidth="20"
                     text="▶"
                     color="rgb(0, 0, 0, 0)"
@@ -55,7 +54,6 @@
             />
 
             <VerticalLayout id="extraCameraControlsPanel">
-                <Text width="100%" color="rgb(1,1,1)" flexibleWidth="100">Camera</Text>
                 <Button onClick="SetCameraPosition(Goals)" text="Goals" color="rgb(1, 0.95, 0.55)"/>
                 <Button onClick="SetCameraPosition(Bundles)" text="Bundles" color="rgb(1, 0.75, 0.85)"/>
                 <Button onClick="SetCameraPosition(Farm)" text="Farm"/>
