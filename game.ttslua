@@ -281,6 +281,52 @@ function SetCameraPosition(player, location)
     end
 end
 
+-- Toggle the camera controls.
+SV_CameraControlsVisible_Main = true
+SV_CameraControlsVisible_Extra = true
+
+function ToggleCameraControls(_, panel)
+    if panel == 'Main' then
+        if SV_CameraControlsVisible_Main then
+            -- Hide the controls.
+            SV_CameraControlsVisible_Main = false
+
+            UI.hide('mainCameraControlsPanel')
+            UI.setAttribute('mainCameraControls', 'width', 30)
+            UI.setAttribute('mainCameraControlsToggle', 'text', '▶')
+        else
+            -- Show the controls.
+            SV_CameraControlsVisible_Main = true
+
+            UI.show('mainCameraControlsPanel')
+            UI.setAttribute('mainCameraControls', 'width', 150)
+            UI.setAttribute('mainCameraControlsToggle', 'text', '◀')
+        end
+
+        UI.setAttribute('mainCameraControlsToggle', 'textColor', 'rgb(1, 1, 1)')
+    end
+
+    if panel == 'Extra' then
+        if SV_CameraControlsVisible_Extra then
+            -- Hide the controls.
+            SV_CameraControlsVisible_Extra = false
+
+            UI.hide('extraCameraControlsPanel')
+            UI.setAttribute('extraCameraControls', 'width', 30)
+            UI.setAttribute('extraCameraControlsToggle', 'text', '◀')
+        else
+            -- Show the controls.
+            SV_CameraControlsVisible_Extra = true
+
+            UI.show('extraCameraControlsPanel')
+            UI.setAttribute('extraCameraControls', 'width', 150)
+            UI.setAttribute('extraCameraControlsToggle', 'text', '▶')
+        end
+
+        UI.setAttribute('extraCameraControlsToggle', 'textColor', 'rgb(1, 1, 1)')
+    end
+end
+
 --!-----------------------------------------------------------------------------
 --! TTS Events
 --!-----------------------------------------------------------------------------
