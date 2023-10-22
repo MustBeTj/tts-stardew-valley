@@ -43,46 +43,38 @@ function onLoad(_)
     })
 end
 
+-- Set the current season to Spring.
 function SetSpring(_, player)
-    if data().call('GetCurrentSeason') == 'Spring' then
-        broadcastToColor('You are already in Spring!', player, 'Red')
-        return
-    end
-
-    Player[player].showConfirmDialog('Are you ready for Spring?', function()
-        actions().call('Do_SetCurrentSeason', 'Spring')
-    end)
+    Process_SetSeason('Spring', player)
 end
 
+-- Set the current season to Summer.
 function SetSummer(_, player)
-    if data().call('GetCurrentSeason') == 'Summer' then
-        broadcastToColor('You are already in Summer!', player, 'Red')
-        return
-    end
-
-    Player[player].showConfirmDialog('Are you ready for Summer?', function()
-        actions().call('Do_SetCurrentSeason', 'Summer')
-    end)
+    Process_SetSeason('Summer', player)
 end
 
+-- Set the current season to Fall.
 function SetFall(_, player)
-    if data().call('GetCurrentSeason') == 'Fall' then
-        broadcastToColor('You are already in Fall!', player, 'Red')
-        return
-    end
-
-    Player[player].showConfirmDialog('Are you ready for Fall?', function()
-        actions().call('Do_SetCurrentSeason', 'Fall')
-    end)
+    Process_SetSeason('Fall', player)
 end
 
+-- Set the current season to Winter.
 function SetWinter(_, player)
-    if data().call('GetCurrentSeason') == 'Winter' then
-        broadcastToColor('You are already in Winter!', player, 'Red')
+    Process_SetSeason('Winter', player)
+end
+
+-- Process the action to change a season.
+-- It's important to use this function because it's not possible to send arguments to a function
+-- when calling it from a button.
+function Process_SetSeason(season, player)
+    if data().call('GetCurrentSeason') == season then
+        -- Don't do anything if the season is already set.
+        broadcastToColor('You are already in ' .. season .. '!', player, 'Red')
         return
     end
 
-    Player[player].showConfirmDialog('Are you ready for Winter?', function()
-        actions().call('Do_SetCurrentSeason', 'Winter')
+    Player[player].showConfirmDialog('Are you ready for ' .. season .. '?', function()
+        -- Set the season.
+        actions().call('Do_SetCurrentSeason', season)
     end)
 end
