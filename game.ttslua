@@ -242,8 +242,6 @@ function SetCameraPosition(player, location)
     if location == 'PlayerBoard' or location == 'PlayerPawn' then
         -- Go to the player board or pawn.
         if util().call('PlayerExists', player.color) then
-            local position
-
             if location == 'PlayerBoard' then
                 player.lookAt({
                     position = util().call('GetPlayerBoard', player.color).getPosition(),

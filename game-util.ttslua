@@ -343,7 +343,7 @@ end
 -- Get the player's starting tool.
 function GetPlayerStartingTool(player)
     local startingToolDeckArea = getObjectFromGUID(SV_ID_Areas.PlayerBoards.StartingTool[player])
-    local startingTool = nil
+    local startingTool
 
     if #startingToolDeckArea.getObjects() > 0 then
         for _, obj in pairs(startingToolDeckArea.getObjects()) do
