@@ -67,6 +67,12 @@ end
 -- It's important to use this function because it's not possible to send arguments to a function
 -- when calling it from a button.
 function Process_SetSeason(season, player)
+    -- Only allow the player to change seasons if the game is in progress.
+    if data().call('GetGameState') ~= 'Ongoing' then
+        broadcastToColor('You can only change seasons during the game!', player, 'Red')
+        return
+    end
+
     if data().call('GetCurrentSeason') == season then
         -- Don't do anything if the season is already set.
         broadcastToColor('You are already in ' .. season .. '!', player, 'Red')

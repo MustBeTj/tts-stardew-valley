@@ -215,6 +215,11 @@ function IsConstructionPurchased(name)
     return false
 end
 
+-- Change the current mine level up or down.
+function ChangeMineLevel(direction)
+    -- TODO: Implement this.
+end
+
 --!-----------------------------------------------------------------------------
 --! Reusable Button Creation Functions
 --! Used for buttons that can be disabled and re-enabled depending on a context.

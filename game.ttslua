@@ -17,13 +17,16 @@ function onLoad(_)
         Setup_CreateShopTileButtons()
         Setup_CreateBankButtons()
         Setup_CreateWaterCropsButton()
+        --Setup_CreateMineButtons()
         Setup_SetPlayerBoardSnapPoints()
         Setup_AddHotkeys()
         Setup_CreateProfessionSelectionButtons()
         Setup_CreateStartingToolDeckButtons()
 
         Setup_HideObjects()
-        Setup_LockObjects()
+        --Setup_LockObjects()
+
+        -- TODO: Remove "Clouds" and "Wood".
 
         -- Play music.
         if data().call('GetGameOption', 'MusicPlayer') then
@@ -192,6 +195,35 @@ function Setup_CreateWaterCropsButton()
         color = { 0, 0.5, 1, 0.7 },
         tooltip = 'Click to water all crops'
     })
+end
+
+-- Create buttons to go down or up in the mines.
+function Setup_CreateMineButtons()
+    getObjectFromGUID(SV_ID_GameObjects.GameBoard).createButton({
+        click_function = 'Do_GoUpInMine',
+        function_owner = actions(),
+        position = { 0.985, 0.2, -0.587 },
+        scale = { 0.15, 0.15, 0.15 },
+        color = { 1, 0, 0, 1 },
+        width = 120,
+        height = 120,
+        label = '▲',
+        tooltip = 'Go up in the mines'
+    })
+
+    getObjectFromGUID(SV_ID_GameObjects.GameBoard).createButton({
+        click_function = 'Do_GoDownInMine',
+        function_owner = actions(),
+        position = { 0.985, 0.2, -0.52 },
+        scale = { 0.15, 0.15, 0.15 },
+        color = { 1, 0, 0, 1 },
+        width = 120,
+        height = 120,
+        label = '▼',
+        tooltip = 'Go down in the mines'
+    })
+
+    --label = '▲▼',
 end
 
 -- Create hotkeys.

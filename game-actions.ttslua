@@ -139,6 +139,20 @@ function Do_DiscardPile(discardPile, player)
     end)
 end
 
+-- Go down 1 level in the mines.
+function Do_GoDownInMine(_, player)
+    Player[player].showConfirmDialog('Go down 1 level in the mines?', function()
+        -- TODO: Implement this.
+    end)
+end
+
+-- Go up 1 level in the mines.
+function Do_GoUpInMine(_, player)
+    Player[player].showConfirmDialog('Go up 1 level in the mines?', function()
+        -- TODO: Implement this.
+    end)
+end
+
 -- Harvest a crop and put it in the player's inventory.
 function Do_HarvestCrops(crops, player)
     -- Bail if we can't find a player with an inventory.

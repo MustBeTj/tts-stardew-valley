@@ -85,7 +85,7 @@ SV_ID_Areas = {
             EpicItems = '799c6a',
             Events = '22d46a',
             MineEvents = 'e1e15c',
-            MineLevels = 'bfdf66',
+            MineLevels = 'ea7609',
             Villagers = 'ff79b6',
         },
         Bundles = {
@@ -243,6 +243,8 @@ SV_ID_GameObjects = {
     ForageableTilesMenu = '6b12f0',
     GameBoard = '5a3add',
     Jukebox = 'a99efd',
+    MineLevelDeck = 'd57a48',
+    MineMapDeck = 'f4f033',
     NewGameOptions = {
         Tray = '5b36c2',
         DaysPerSeason = {
@@ -444,6 +446,10 @@ SV_Coords = {
         { -11.46, 2.0, 12.77 },
         { -8.95, 2.0, 12.77 },
     },
+    MineCards = {
+        Level = { 14.27, 1, 5.05 },
+        Map = { 14.27, 1, 9.69 },
+    },
     PurchasedConstructions = {
         { -29.37, 2, -29.88 },
         { -25.48, 2, -29.87 },
@@ -482,6 +488,7 @@ SV_Coords = {
         Blue = { -12.07, 2, 5.65 },
         Yellow = { -10.43, 2, 6.27 },
     },
+    -- TODO: Refactor this when dynamic player boards are implemented.
     PlayerPawnsInBoard = {
         Red = { -46.73, 0.83, -38.15 },
         Green = { -15.73, 0.83, -38.05 },
